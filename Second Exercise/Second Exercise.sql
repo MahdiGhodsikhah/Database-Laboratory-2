@@ -1,3 +1,4 @@
+-- Mahdi Ghodsikhah
 use store;
 -- 1
 select name, unit_price, unit_price_after_discount
