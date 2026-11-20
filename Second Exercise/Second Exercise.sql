@@ -60,3 +60,10 @@ OR unit_price_after_discount is null
 OR unit_price_after_discount > unit_price
 order by product_id asc;
 -- 11
+select name
+from products
+where regexp_like(name, '^[A-Za-z]+ [A-Za-z]+$', 'c');
+-- 12
+select first_name
+from customers
+where regexp_like(first_name, '^[A-Z][a-z]{3}$', 'c');
