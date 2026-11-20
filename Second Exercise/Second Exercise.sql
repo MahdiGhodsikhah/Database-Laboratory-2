@@ -41,3 +41,22 @@ and unit_price_after_discount is not null
 order by unit_price_after_discount asc, product_id asc
 limit 2, 3;
 -- 8
+select product_id, name, unit_price, unit_price_after_discount
+from products
+where name like '% %'
+and (unit_price is null or unit_price_after_discount is null or unit_price_after_discount > unit_price)
+order by product_id asc;
+-- 9
+select first_name, last_name, province, date_of_birth
+from customers
+where (province in ('Isfahan', 'Tehran') and date_of_birth < '2000-01-01') 
+or (province not in ('Isfahan', 'Tehran') and  date_of_birth between '1990-01-01' and '1999-12-31')
+order by province asc, date_of_birth asc;
+-- 10
+select product_id, name, unit_price - unit_price_after_discount as price_difference
+from products
+where unit_price is null
+OR unit_price_after_discount is null
+OR unit_price_after_discount > unit_price
+order by product_id asc;
+-- 11
