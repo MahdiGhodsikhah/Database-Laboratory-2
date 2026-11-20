@@ -67,3 +67,12 @@ where regexp_like(name, '^[A-Za-z]+ [A-Za-z]+$', 'c');
 select first_name
 from customers
 where regexp_like(first_name, '^[A-Z][a-z]{3}$', 'c');
+-- 13
+select address
+from customers
+where regexp_like(address, '^[A-Za-z]+[0-9]$', 'c');
+-- 14
+select phone
+from customers
+where regexp_like(phone, '^09(10|13)[0-9]{7}$', 'c')
+-- 15
