@@ -66,7 +66,7 @@ where regexp_like(name, '^[A-Za-z]+ [A-Za-z]+$', 'c');
 -- 12
 select first_name
 from customers
-where regexp_like(first_name, '^[A-Z][a-z]{3}$', 'c');
+where regexp_like(first_name, '^[A-Z][a-z]{2,3}$', 'c');
 -- 13
 select address
 from customers
@@ -90,6 +90,12 @@ where regexp_like(name, '^(?=.*r)(?=.*e)[A-Za-z ]{8,}$', 'c');
 -- 18
 select first_name
 from customers
-where regexp_like(first_name, '^(?!.*[aeiou]{2})[A-Z][a-z]{4,}$', 'c')
+where regexp_like(first_name, '^(?!.*[aeiou]{2})[A-Z][a-z]{4,}$', 'c');
 -- 19
-
+select name
+from products
+where regexp_like(name, '^(?:[A-Z][a-z]+(?: [A-Z][a-z]+){1,2}|i[A-Z][a-z]+ [0-9]{2})$', 'c');
+-- 20
+select first_name
+from customers
+where regexp_like(first_name, '^(?!.*([A-Za-z])\\1)([A-Za-z])[A-Za-z]{1,4}\\2$', 'i');
