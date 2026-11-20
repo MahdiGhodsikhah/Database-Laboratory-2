@@ -26,3 +26,18 @@ from customers
 where first_name like 'A__' and province not in ('Tehran', 'Tabriz')
 order by first_name asc;
 -- 6
+select product_id, name, (unit_price - unit_price_after_discount) / 1000 as discount_thousands
+from products
+where unit_price is not null
+and unit_price_after_discount is not null
+and (unit_price - unit_price_after_discount) > 2000
+order by (unit_price - unit_price_after_discount) desc, product_id asc
+limit 3;
+-- 7
+select product_id, name, unit_price_after_discount
+from products
+where unit_price is not null
+and unit_price_after_discount is not null
+order by unit_price_after_discount asc, product_id asc
+limit 2, 3;
+-- 8
