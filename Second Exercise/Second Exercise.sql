@@ -74,5 +74,22 @@ where regexp_like(address, '^[A-Za-z]+[0-9]$', 'c');
 -- 14
 select phone
 from customers
-where regexp_like(phone, '^09(10|13)[0-9]{7}$', 'c')
+where regexp_like(phone, '^09(10|13)[0-9]{7}$', 'c');
 -- 15
+select name
+from products
+where regexp_like(name, '\\b(wood|Price)\\b', 'c');
+-- 16
+select phone
+from customers
+where regexp_like(phone, '^09([0-9]{2})\\1\\1\\1$', 'c');
+-- 17
+select name
+from products
+where regexp_like(name, '^(?=.*r)(?=.*e)[A-Za-z ]{8,}$', 'c');
+-- 18
+select first_name
+from customers
+where regexp_like(first_name, '^(?!.*[aeiou]{2})[A-Z][a-z]{4,}$', 'c')
+-- 19
+
