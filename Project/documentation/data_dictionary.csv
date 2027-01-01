@@ -1,0 +1,79 @@
+Table,Column,Type,Constraints,Description,Notes
+Faculties,faculty_id,INT,PK AUTO_INCREMENT,Unique faculty identifier,Clustered index
+Faculties,faculty_name,VARCHAR(100),NOT NULL UNIQUE,Faculty name,Secondary index
+Faculties,location,VARCHAR(200),NULL,Physical location,
+Faculties,created_at,TIMESTAMP,DEFAULT CURRENT_TIMESTAMP,Record creation time,
+Equipment_Categories,category_id,INT,PK AUTO_INCREMENT,Unique category identifier,
+Equipment_Categories,category_name,VARCHAR(100),NOT NULL UNIQUE,Category name,
+Equipment_Categories,description,TEXT,NULL,Category description,
+Equipment_Categories,created_at,TIMESTAMP,DEFAULT CURRENT_TIMESTAMP,Record creation time,
+People,person_id,INT,PK AUTO_INCREMENT,Unique person identifier,
+People,national_code,VARCHAR(10),NOT NULL UNIQUE,National ID number,Candidate key
+People,first_name,VARCHAR(50),NOT NULL,First name,
+People,last_name,VARCHAR(50),NOT NULL,Last name,
+People,email,VARCHAR(100),NULL,Email address,
+People,phone,VARCHAR(15),NULL,Phone number,
+People,person_type,ENUM,NOT NULL,student or staff,
+People,created_at,TIMESTAMP,DEFAULT CURRENT_TIMESTAMP,Record creation time,
+Equipment,equipment_id,INT,PK AUTO_INCREMENT,Unique equipment identifier,
+Equipment,equipment_code,VARCHAR(20),NOT NULL UNIQUE,Equipment code EQ-42-NNN,Candidate key with REGEXP check
+Equipment,equipment_name,VARCHAR(100),NOT NULL,Equipment name,
+Equipment,model,VARCHAR(100),NULL,Equipment model,
+Equipment,category_id,INT,FK NOT NULL,Reference to Equipment_Categories,
+Equipment,faculty_id,INT,FK NOT NULL,Reference to Faculties,
+Equipment,status,ENUM,NOT NULL,available in_use under_repair retired,
+Equipment,purchase_date,DATE,NULL,Purchase date,
+Equipment,created_at,TIMESTAMP,DEFAULT CURRENT_TIMESTAMP,Record creation time,
+Reservations,reservation_id,INT,PK AUTO_INCREMENT,Unique reservation identifier,
+Reservations,person_id,INT,FK NOT NULL,Reference to People,
+Reservations,reservation_date,DATETIME,NOT NULL,When reservation was made,
+Reservations,expected_start_time,DATETIME,NOT NULL,Expected checkout time,
+Reservations,expected_end_time,DATETIME,NOT NULL,Expected return time,Must be after start_time
+Reservations,status,ENUM,NOT NULL,pending confirmed cancelled completed,
+Reservations,notes,TEXT,NULL,Additional notes,
+Reservations,created_at,TIMESTAMP,DEFAULT CURRENT_TIMESTAMP,Record creation time,
+Reservation_Items,reservation_item_id,INT,PK AUTO_INCREMENT,Unique item identifier,
+Reservation_Items,reservation_id,INT,FK NOT NULL,Reference to Reservations,
+Reservation_Items,equipment_id,INT,FK NOT NULL,Reference to Equipment,UNIQUE with reservation_id
+Reservation_Items,created_at,TIMESTAMP,DEFAULT CURRENT_TIMESTAMP,Record creation time,
+Loans,loan_id,INT,PK AUTO_INCREMENT,Unique loan identifier,
+Loans,person_id,INT,FK NOT NULL,Reference to People,
+Loans,loan_date,DATETIME,NOT NULL,Loan creation time,
+Loans,notes,TEXT,NULL,Additional notes,
+Loans,created_at,TIMESTAMP,DEFAULT CURRENT_TIMESTAMP,Record creation time,
+Loan_Items,loan_item_id,INT,PK AUTO_INCREMENT,Unique loan item identifier,
+Loan_Items,loan_id,INT,FK NOT NULL,Reference to Loans,
+Loan_Items,equipment_id,INT,FK NOT NULL,Reference to Equipment,
+Loan_Items,checkout_time,DATETIME,NOT NULL,When item was checked out,
+Loan_Items,due_time,DATETIME,NOT NULL,When item is due back,Must be after checkout_time
+Loan_Items,return_time,DATETIME,NULL,When item was returned,Must be >= checkout_time if set
+Loan_Items,condition_at_checkout,TEXT,NULL,Equipment condition at checkout,
+Loan_Items,condition_at_return,TEXT,NULL,Equipment condition at return,
+Loan_Items,created_at,TIMESTAMP,DEFAULT CURRENT_TIMESTAMP,Record creation time,
+Repair_Periods,repair_id,INT,PK AUTO_INCREMENT,Unique repair identifier,
+Repair_Periods,equipment_id,INT,FK NOT NULL,Reference to Equipment,
+Repair_Periods,start_time,DATETIME,NOT NULL,Repair start time,
+Repair_Periods,end_time,DATETIME,NULL,Repair end time,Must be after start_time if set
+Repair_Periods,description,TEXT,NULL,Repair description,
+Repair_Periods,cost,DECIMAL(10 2),NULL,Repair cost,
+Repair_Periods,created_at,TIMESTAMP,DEFAULT CURRENT_TIMESTAMP,Record creation time,
+Notes,note_id,INT,PK AUTO_INCREMENT,Unique note identifier,
+Notes,loan_id,INT,FK NOT NULL,Reference to Loans,Reply must have same loan_id as parent
+Notes,parent_note_id,INT,FK NULL,Reference to parent note,NULL for original notes
+Notes,author_person_id,INT,FK NOT NULL,Reference to People,Note author
+Notes,note_text,TEXT,NOT NULL,Note content,
+Notes,created_at,DATETIME,NOT NULL,Note creation time,
+Fines,fine_id,INT,PK AUTO_INCREMENT,Unique fine identifier,
+Fines,loan_item_id,INT,FK NOT NULL UNIQUE,Reference to Loan_Items,One fine per loan item
+Fines,person_id,INT,FK NOT NULL,Reference to People,
+Fines,fine_amount,DECIMAL(10 2),NOT NULL,Fine amount,Must be >= 0
+Fines,fine_date,DATE,NOT NULL,Date fine was assessed,
+Fines,days_late,INT,NOT NULL,Number of days late,Must be > 0
+Fines,status,ENUM,NOT NULL,pending paid partially_paid,
+Fines,created_at,TIMESTAMP,DEFAULT CURRENT_TIMESTAMP,Record creation time,
+Payments,payment_id,INT,PK AUTO_INCREMENT,Unique payment identifier,
+Payments,fine_id,INT,FK NOT NULL,Reference to Fines,
+Payments,payment_amount,DECIMAL(10 2),NOT NULL,Payment amount,Must be > 0 and total <= fine_amount
+Payments,payment_date,DATETIME,NOT NULL,When payment was made,
+Payments,payment_method,VARCHAR(50),NULL,Payment method,
+Payments,created_at,TIMESTAMP,DEFAULT CURRENT_TIMESTAMP,Record creation time,
