@@ -1,0 +1,66 @@
+equipment_id,equipment_code,equipment_name,model,status,purchase_date,faculty_name,faculty_location,category_name,category_description
+65,EQ-42-065,Drawing Tablet Wacom,Intuos Pro,available,7/15/2023,Faculty of Arts,"Building E, East Campus",Art Supplies,Digital tablets and creative tools
+56,EQ-42-056,Audio Interface Focusrite,Scarlett 2i2,available,8/20/2023,Faculty of Arts,"Building E, East Campus",Audio Equipment,"Microphones, speakers, and audio devices"
+54,EQ-42-054,Microphone Rode,NT1-A,available,2/10/2023,Faculty of Arts,"Building E, East Campus",Audio Equipment,"Microphones, speakers, and audio devices"
+53,EQ-42-053,Microphone Shure,SM58,available,2/10/2023,Faculty of Arts,"Building E, East Campus",Audio Equipment,"Microphones, speakers, and audio devices"
+55,EQ-42-055,Speaker JBL,EON615,available,5/15/2023,Faculty of Arts,"Building E, East Campus",Audio Equipment,"Microphones, speakers, and audio devices"
+36,EQ-42-036,Camera Canon,EOS 90D,available,7/10/2023,Faculty of Arts,"Building E, East Campus",Cameras,Digital cameras for photography and videography
+33,EQ-42-033,Camera Canon,EOS R6,available,5/15/2023,Faculty of Arts,"Building E, East Campus",Cameras,Digital cameras for photography and videography
+34,EQ-42-034,Camera Nikon,Z6 II,available,5/15/2023,Faculty of Arts,"Building E, East Campus",Cameras,Digital cameras for photography and videography
+35,EQ-42-035,Camera Sony,A7 IV,in_use,6/20/2023,Faculty of Arts,"Building E, East Campus",Cameras,Digital cameras for photography and videography
+41,EQ-42-041,Camera Sony,ZV-E10,available,5/20/2024,Faculty of Arts,"Building E, East Campus",Cameras,Digital cameras for photography and videography
+38,EQ-42-038,Camera Sony,A7R IV,available,9/1/2023,Faculty of Arts,"Building E, East Campus",Cameras,Digital cameras for photography and videography
+20,EQ-42-020,Laptop MSI,Creator Z16,available,8/15/2024,Faculty of Arts,"Building E, East Campus",Laptops,Portable computers for students and staff
+42,EQ-42-042,Camera Canon,PowerShot G7X,available,7/10/2024,Faculty of Computer Science,"Building C, Central Campus",Cameras,Digital cameras for photography and videography
+39,EQ-42-039,Camera Canon,EOS M50,available,1/10/2024,Faculty of Computer Science,"Building C, Central Campus",Cameras,Digital cameras for photography and videography
+19,EQ-42-019,Laptop Acer,Nitro 5,available,8/1/2024,Faculty of Computer Science,"Building C, Central Campus",Laptops,Portable computers for students and staff
+5,EQ-42-005,Laptop Acer,Swift 3,available,3/5/2024,Faculty of Computer Science,"Building C, Central Campus",Laptops,Portable computers for students and staff
+14,EQ-42-014,Laptop Apple,MacBook Air M2,available,6/1/2024,Faculty of Computer Science,"Building C, Central Campus",Laptops,Portable computers for students and staff
+7,EQ-42-007,Laptop Apple,MacBook Pro 14,in_use,3/20/2024,Faculty of Computer Science,"Building C, Central Campus",Laptops,Portable computers for students and staff
+11,EQ-42-011,Laptop ASUS,VivoBook 15,available,5/1/2024,Faculty of Computer Science,"Building C, Central Campus",Laptops,Portable computers for students and staff
+4,EQ-42-004,Laptop ASUS,ZenBook Pro,in_use,2/10/2024,Faculty of Computer Science,"Building C, Central Campus",Laptops,Portable computers for students and staff
+13,EQ-42-013,Laptop MSI,Prestige 14,in_use,5/20/2024,Faculty of Computer Science,"Building C, Central Campus",Laptops,Portable computers for students and staff
+60,EQ-42-060,Access Point Ubiquiti,UniFi AP AC Pro,available,1/15/2023,Faculty of Computer Science,"Building C, Central Campus",Network Equipment,"Routers, switches, and network tools"
+61,EQ-42-061,Firewall Fortinet,FortiGate 60F,available,5/10/2023,Faculty of Computer Science,"Building C, Central Campus",Network Equipment,"Routers, switches, and network tools"
+62,EQ-42-062,Network Analyzer Fluke,DSX-5000,available,9/1/2023,Faculty of Computer Science,"Building C, Central Campus",Network Equipment,"Routers, switches, and network tools"
+58,EQ-42-058,Router Cisco,4321 ISR,available,6/1/2022,Faculty of Computer Science,"Building C, Central Campus",Network Equipment,"Routers, switches, and network tools"
+59,EQ-42-059,Switch Cisco,Catalyst 2960,available,6/1/2022,Faculty of Computer Science,"Building C, Central Campus",Network Equipment,"Routers, switches, and network tools"
+26,EQ-42-026,Projector BenQ,TH685,available,2/20/2024,Faculty of Computer Science,"Building C, Central Campus",Projectors,Video projectors for presentations
+29,EQ-42-029,Projector Epson,EB-2155W,available,5/1/2024,Faculty of Computer Science,"Building C, Central Campus",Projectors,Video projectors for presentations
+32,EQ-42-032,Projector Optoma,HD146X,available,8/1/2024,Faculty of Computer Science,"Building C, Central Campus",Projectors,Video projectors for presentations
+23,EQ-42-023,Projector Sony,VPL-FHZ58,available,10/5/2023,Faculty of Computer Science,"Building C, Central Campus",Projectors,Video projectors for presentations
+57,EQ-42-057,Mixer Behringer,X32,available,1/10/2024,Faculty of Engineering,"Building A, North Campus",Audio Equipment,"Microphones, speakers, and audio devices"
+46,EQ-42-046,Oscilloscope Rigol,DS1054Z,in_use,5/20/2022,Faculty of Engineering,"Building A, North Campus",Laboratory Equipment,Scientific equipment for lab work
+45,EQ-42-045,Oscilloscope Tektronix,TBS2000,available,3/10/2022,Faculty of Engineering,"Building A, North Campus",Laboratory Equipment,Scientific equipment for lab work
+47,EQ-42-047,Spectrum Analyzer,Keysight N9000B,available,7/15/2022,Faculty of Engineering,"Building A, North Campus",Laboratory Equipment,Scientific equipment for lab work
+12,EQ-42-012,Laptop Acer,Aspire 5,available,5/10/2024,Faculty of Engineering,"Building A, North Campus",Laptops,Portable computers for students and staff
+18,EQ-42-018,Laptop ASUS,TUF Gaming,available,7/20/2024,Faculty of Engineering,"Building A, North Campus",Laptops,Portable computers for students and staff
+1,EQ-42-001,Laptop Dell,Latitude 7420,available,1/15/2024,Faculty of Engineering,"Building A, North Campus",Laptops,Portable computers for students and staff
+2,EQ-42-002,Laptop HP,EliteBook 840,available,1/15/2024,Faculty of Engineering,"Building A, North Campus",Laptops,Portable computers for students and staff
+9,EQ-42-009,Laptop HP,Pavilion 15,available,4/1/2024,Faculty of Engineering,"Building A, North Campus",Laptops,Portable computers for students and staff
+16,EQ-42-016,Laptop HP,ProBook 450,available,7/1/2024,Faculty of Engineering,"Building A, North Campus",Laptops,Portable computers for students and staff
+6,EQ-42-006,Laptop MSI,Modern 14,available,3/5/2024,Faculty of Engineering,"Building A, North Campus",Laptops,Portable computers for students and staff
+30,EQ-42-030,Projector BenQ,MW550,available,6/10/2024,Faculty of Engineering,"Building A, North Campus",Projectors,Video projectors for presentations
+21,EQ-42-021,Projector Epson,EB-2250U,available,9/1/2023,Faculty of Engineering,"Building A, North Campus",Projectors,Video projectors for presentations
+24,EQ-42-024,Projector Optoma,EH412,available,11/10/2023,Faculty of Engineering,"Building A, North Campus",Projectors,Video projectors for presentations
+27,EQ-42-027,Projector Sony,VPL-FHZ75,available,3/10/2024,Faculty of Engineering,"Building A, North Campus",Projectors,Video projectors for presentations
+52,EQ-42-052,Autoclave Tuttnauer,3850EL,available,1/5/2024,Faculty of Medicine,"Building D, West Campus",Laboratory Equipment,Scientific equipment for lab work
+64,EQ-42-064,Blood Pressure Monitor Omron,HEM-7156T,available,3/1/2023,Faculty of Medicine,"Building D, West Campus",Medical Devices,Medical diagnostic and treatment equipment
+63,EQ-42-063,Stethoscope Littmann,Cardiology IV,available,3/1/2023,Faculty of Medicine,"Building D, West Campus",Medical Devices,Medical diagnostic and treatment equipment
+40,EQ-42-040,Camera Nikon,Z50,available,3/15/2024,Faculty of Science,"Building B, South Campus",Cameras,Digital cameras for photography and videography
+37,EQ-42-037,Camera Nikon,D780,available,8/5/2023,Faculty of Science,"Building B, South Campus",Cameras,Digital cameras for photography and videography
+48,EQ-42-048,Centrifuge Eppendorf,5425R,available,1/10/2023,Faculty of Science,"Building B, South Campus",Laboratory Equipment,Scientific equipment for lab work
+51,EQ-42-051,Incubator Memmert,IF55,available,9/10/2023,Faculty of Science,"Building B, South Campus",Laboratory Equipment,Scientific equipment for lab work
+43,EQ-42-043,Microscope Olympus,CX23,available,1/15/2022,Faculty of Science,"Building B, South Campus",Laboratory Equipment,Scientific equipment for lab work
+44,EQ-42-044,Microscope Zeiss,Primo Star,available,1/15/2022,Faculty of Science,"Building B, South Campus",Laboratory Equipment,Scientific equipment for lab work
+49,EQ-42-049,pH Meter Mettler,FiveEasy Plus,available,3/15/2023,Faculty of Science,"Building B, South Campus",Laboratory Equipment,Scientific equipment for lab work
+50,EQ-42-050,Spectrometer Thermo,Evolution 201,available,6/1/2023,Faculty of Science,"Building B, South Campus",Laboratory Equipment,Scientific equipment for lab work
+15,EQ-42-015,Laptop Dell,Inspiron 15,available,6/15/2024,Faculty of Science,"Building B, South Campus",Laptops,Portable computers for students and staff
+8,EQ-42-008,Laptop Dell,XPS 13,available,4/1/2024,Faculty of Science,"Building B, South Campus",Laptops,Portable computers for students and staff
+17,EQ-42-017,Laptop Lenovo,Yoga 7,available,7/10/2024,Faculty of Science,"Building B, South Campus",Laptops,Portable computers for students and staff
+10,EQ-42-010,Laptop Lenovo,IdeaPad 5,available,4/15/2024,Faculty of Science,"Building B, South Campus",Laptops,Portable computers for students and staff
+3,EQ-42-003,Laptop Lenovo,ThinkPad X1,available,2/10/2024,Faculty of Science,"Building B, South Campus",Laptops,Portable computers for students and staff
+22,EQ-42-022,Projector BenQ,MH535A,available,9/1/2023,Faculty of Science,"Building B, South Campus",Projectors,Video projectors for presentations
+25,EQ-42-025,Projector Epson,EB-X49,in_use,1/15/2024,Faculty of Science,"Building B, South Campus",Projectors,Video projectors for presentations
+28,EQ-42-028,Projector Optoma,UHD38,available,4/5/2024,Faculty of Science,"Building B, South Campus",Projectors,Video projectors for presentations
+31,EQ-42-031,Projector Sony,VPL-FHZ90,under_repair,7/1/2024,Faculty of Science,"Building B, South Campus",Projectors,Video projectors for presentations

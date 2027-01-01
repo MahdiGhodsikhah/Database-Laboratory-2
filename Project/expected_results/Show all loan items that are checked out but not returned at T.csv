@@ -1,0 +1,32 @@
+loan_item_id,loan_id,person_id,borrower_name,person_type,equipment_id,equipment_code,equipment_name,checkout_time,due_time,days_in_possession
+113,81,21,Behnam Kamali,student,21,EQ-42-021,Projector Epson,11/25/2026 10:30,11/29/2026 10:30,7
+114,81,21,Behnam Kamali,student,32,EQ-42-032,Projector Optoma,11/25/2026 10:30,11/29/2026 10:30,7
+115,82,22,Neda Shams,student,22,EQ-42-022,Projector BenQ,11/26/2026 9:30,11/30/2026 9:30,6
+116,83,23,Omid Mazloom,student,23,EQ-42-023,Projector Sony,11/27/2026 11:00,12/1/2026 11:00,5
+117,83,23,Omid Mazloom,student,39,EQ-42-039,Camera Canon,11/27/2026 11:00,12/1/2026 11:00,5
+118,84,24,Samira Nasiri,student,24,EQ-42-024,Projector Optoma,11/28/2026 11:30,12/2/2026 11:30,4
+119,85,25,Javad Zare,student,43,EQ-42-043,Microscope Olympus,11/29/2026 10:00,12/3/2026 10:00,3
+120,85,25,Javad Zare,student,44,EQ-42-044,Microscope Zeiss,11/29/2026 10:00,12/3/2026 10:00,3
+121,86,26,Dr. Hassan Tabatabaei,staff,45,EQ-42-045,Oscilloscope Tektronix,11/29/2026 14:30,12/3/2026 14:30,3
+122,86,26,Dr. Hassan Tabatabaei,staff,46,EQ-42-046,Oscilloscope Rigol,11/29/2026 14:30,12/3/2026 14:30,3
+123,87,27,Dr. Mitra Farahani,staff,25,EQ-42-025,Projector Epson,11/30/2026 10:30,12/4/2026 10:30,2
+124,88,28,Eng. Kia Pourmehr,staff,26,EQ-42-026,Projector BenQ,11/30/2026 12:00,12/4/2026 12:00,2
+125,89,29,Dr. Shohreh Majidi,staff,33,EQ-42-033,Camera Canon,11/30/2026 13:30,12/4/2026 13:30,2
+126,89,29,Dr. Shohreh Majidi,staff,34,EQ-42-034,Camera Nikon,11/30/2026 13:30,12/4/2026 13:30,2
+127,90,30,Eng. Arash Noori,staff,35,EQ-42-035,Camera Sony,11/30/2026 15:00,12/4/2026 15:00,2
+128,90,30,Eng. Arash Noori,staff,36,EQ-42-036,Camera Canon,11/30/2026 15:00,12/4/2026 15:00,2
+129,91,1,Ali Ahmadi,student,27,EQ-42-027,Projector Sony,12/1/2026 9:30,12/5/2026 9:30,1
+130,92,2,Sara Mohammadi,student,28,EQ-42-028,Projector Optoma,12/1/2026 10:30,12/5/2026 10:30,1
+131,93,3,Reza Hosseini,student,29,EQ-42-029,Projector Epson,12/1/2026 11:30,12/5/2026 11:30,1
+132,94,4,Maryam Karimi,student,30,EQ-42-030,Projector BenQ,12/1/2026 14:30,12/5/2026 14:30,1
+133,95,5,Mohammad Rahimi,student,37,EQ-42-037,Camera Nikon,12/1/2026 15:30,12/5/2026 15:30,1
+134,95,5,Mohammad Rahimi,student,38,EQ-42-038,Camera Sony,12/1/2026 15:30,12/5/2026 15:30,1
+135,96,6,Zahra Moradi,student,40,EQ-42-040,Camera Nikon,12/1/2026 16:30,12/5/2026 16:30,1
+136,96,6,Zahra Moradi,student,41,EQ-42-041,Camera Sony,12/1/2026 16:30,12/5/2026 16:30,1
+137,97,7,Hossein Rezaei,student,42,EQ-42-042,Camera Canon,12/1/2026 17:30,12/5/2026 17:30,1
+138,98,8,Fatemeh Jafari,student,47,EQ-42-047,Spectrum Analyzer,12/1/2026 18:30,12/5/2026 18:30,1
+139,98,8,Fatemeh Jafari,student,48,EQ-42-048,Centrifuge Eppendorf,12/1/2026 18:30,12/5/2026 18:30,1
+140,99,9,Mehdi Nazari,student,49,EQ-42-049,pH Meter Mettler,12/1/2026 19:30,12/5/2026 19:30,1
+141,99,9,Mehdi Nazari,student,50,EQ-42-050,Spectrometer Thermo,12/1/2026 19:30,12/5/2026 19:30,1
+142,100,10,Niloofar Hashemi,student,51,EQ-42-051,Incubator Memmert,12/1/2026 20:30,12/5/2026 20:30,1
+143,100,10,Niloofar Hashemi,student,52,EQ-42-052,Autoclave Tuttnauer,12/1/2026 20:30,12/5/2026 20:30,1

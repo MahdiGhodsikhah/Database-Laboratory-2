@@ -1,0 +1,6 @@
+person_id,national_code,full_name,email,phone,person_type,registration_date
+35,2234567899,Dr. Golnaz Amiri,g.amiri@staff.ac.ir,9131111120,staff,1/1/2027 16:53
+34,2234567898,Eng. Babak Farsi,b.farsi@staff.ac.ir,9131111119,staff,1/1/2027 16:53
+32,2234567896,Eng. Saeed Moslemi,s.moslemi@staff.ac.ir,9131111117,staff,1/1/2027 16:53
+33,2234567897,Dr. Azadeh Rostami,a.rostami@staff.ac.ir,9131111118,staff,1/1/2027 16:53
+31,2234567895,Dr. Parvin Sajadi,p.sajadi@staff.ac.ir,9131111116,staff,1/1/2027 16:53

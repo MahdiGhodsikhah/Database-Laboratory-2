@@ -1,0 +1,33 @@
+equipment_id,equipment_code,equipment_name,model,status,faculty_name,category_name,availability_status
+65,EQ-42-065,Drawing Tablet Wacom,Intuos Pro,available,Faculty of Arts,Art Supplies,Available
+56,EQ-42-056,Audio Interface Focusrite,Scarlett 2i2,available,Faculty of Arts,Audio Equipment,Available
+54,EQ-42-054,Microphone Rode,NT1-A,available,Faculty of Arts,Audio Equipment,Available
+53,EQ-42-053,Microphone Shure,SM58,available,Faculty of Arts,Audio Equipment,Available
+55,EQ-42-055,Speaker JBL,EON615,available,Faculty of Arts,Audio Equipment,Available
+20,EQ-42-020,Laptop MSI,Creator Z16,available,Faculty of Arts,Laptops,Available
+5,EQ-42-005,Laptop Acer,Swift 3,available,Faculty of Computer Science,Laptops,Available
+7,EQ-42-007,Laptop Apple,MacBook Pro 14,in_use,Faculty of Computer Science,Laptops,Available
+14,EQ-42-014,Laptop Apple,MacBook Air M2,available,Faculty of Computer Science,Laptops,Available
+4,EQ-42-004,Laptop ASUS,ZenBook Pro,in_use,Faculty of Computer Science,Laptops,Available
+11,EQ-42-011,Laptop ASUS,VivoBook 15,available,Faculty of Computer Science,Laptops,Available
+13,EQ-42-013,Laptop MSI,Prestige 14,in_use,Faculty of Computer Science,Laptops,Available
+60,EQ-42-060,Access Point Ubiquiti,UniFi AP AC Pro,available,Faculty of Computer Science,Network Equipment,Available
+61,EQ-42-061,Firewall Fortinet,FortiGate 60F,available,Faculty of Computer Science,Network Equipment,Available
+62,EQ-42-062,Network Analyzer Fluke,DSX-5000,available,Faculty of Computer Science,Network Equipment,Available
+58,EQ-42-058,Router Cisco,4321 ISR,available,Faculty of Computer Science,Network Equipment,Available
+59,EQ-42-059,Switch Cisco,Catalyst 2960,available,Faculty of Computer Science,Network Equipment,Available
+57,EQ-42-057,Mixer Behringer,X32,available,Faculty of Engineering,Audio Equipment,Available
+12,EQ-42-012,Laptop Acer,Aspire 5,available,Faculty of Engineering,Laptops,Available
+18,EQ-42-018,Laptop ASUS,TUF Gaming,available,Faculty of Engineering,Laptops,Available
+1,EQ-42-001,Laptop Dell,Latitude 7420,available,Faculty of Engineering,Laptops,Available
+2,EQ-42-002,Laptop HP,EliteBook 840,available,Faculty of Engineering,Laptops,Available
+9,EQ-42-009,Laptop HP,Pavilion 15,available,Faculty of Engineering,Laptops,Available
+16,EQ-42-016,Laptop HP,ProBook 450,available,Faculty of Engineering,Laptops,Available
+6,EQ-42-006,Laptop MSI,Modern 14,available,Faculty of Engineering,Laptops,Available
+64,EQ-42-064,Blood Pressure Monitor Omron,HEM-7156T,available,Faculty of Medicine,Medical Devices,Available
+63,EQ-42-063,Stethoscope Littmann,Cardiology IV,available,Faculty of Medicine,Medical Devices,Available
+8,EQ-42-008,Laptop Dell,XPS 13,available,Faculty of Science,Laptops,Available
+15,EQ-42-015,Laptop Dell,Inspiron 15,available,Faculty of Science,Laptops,Available
+3,EQ-42-003,Laptop Lenovo,ThinkPad X1,available,Faculty of Science,Laptops,Available
+10,EQ-42-010,Laptop Lenovo,IdeaPad 5,available,Faculty of Science,Laptops,Available
+17,EQ-42-017,Laptop Lenovo,Yoga 7,available,Faculty of Science,Laptops,Available

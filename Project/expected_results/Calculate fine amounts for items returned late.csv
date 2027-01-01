@@ -1,0 +1,32 @@
+loan_item_id,loan_id,person_id,borrower_name,equipment_code,equipment_name,checkout_time,due_time,return_time,days_late,calculated_fine,recorded_fine,fine_validation
+57,35,5,Mohammad Rahimi,EQ-42-054,Microphone Rode,7/1/2026 10:00,7/5/2026 10:00,7/10/2026 11:00,6,30000,25000,Mismatch
+58,35,5,Mohammad Rahimi,EQ-42-055,Speaker JBL,7/1/2026 10:00,7/5/2026 10:00,7/10/2026 11:00,6,30000,25000,Mismatch
+62,38,8,Fatemeh Jafari,EQ-42-057,Mixer Behringer,7/15/2026 13:30,7/19/2026 13:30,7/23/2026 16:00,5,25000,20000,Mismatch
+69,42,12,Nasim Bagheri,EQ-42-060,Access Point Ubiquiti,8/5/2026 10:00,8/9/2026 10:00,8/14/2026 9:00,5,25000,25000,Correct
+74,45,15,Majid Ebrahimi,EQ-42-008,Laptop Dell,8/20/2026 14:00,8/24/2026 14:00,8/28/2026 13:00,4,20000,NULL,No Fine Recorded
+75,45,15,Majid Ebrahimi,EQ-42-027,Projector Sony,8/20/2026 14:00,8/24/2026 14:00,8/28/2026 13:00,4,20000,NULL,No Fine Recorded
+65,40,10,Niloofar Hashemi,EQ-42-058,Router Cisco,7/25/2026 11:00,7/29/2026 11:00,8/2/2026 10:00,4,20000,20000,Correct
+66,40,10,Niloofar Hashemi,EQ-42-059,Switch Cisco,7/25/2026 11:00,7/29/2026 11:00,8/2/2026 10:00,4,20000,20000,Correct
+52,32,2,Sara Mohammadi,EQ-42-051,Incubator Memmert,6/15/2026 10:30,6/19/2026 10:30,6/22/2026 15:00,4,20000,15000,Mismatch
+53,32,2,Sara Mohammadi,EQ-42-052,Autoclave Tuttnauer,6/15/2026 10:30,6/19/2026 10:30,6/22/2026 15:00,4,20000,15000,Mismatch
+80,49,19,Vahid Ghorbani,EQ-42-010,Laptop Lenovo,9/10/2026 10:00,9/14/2026 10:00,9/18/2026 9:00,4,20000,NULL,No Fine Recorded
+81,49,19,Vahid Ghorbani,EQ-42-029,Projector Epson,9/10/2026 10:00,9/14/2026 10:00,9/18/2026 9:00,4,20000,NULL,No Fine Recorded
+76,46,16,Leila Rahmani,EQ-42-063,Stethoscope Littmann,8/25/2026 9:30,8/29/2026 9:30,9/1/2026 8:00,3,15000,NULL,No Fine Recorded
+77,47,17,Sina Nikoo,EQ-42-009,Laptop HP,9/1/2026 11:00,9/5/2026 11:00,9/8/2026 10:00,3,15000,NULL,No Fine Recorded
+78,47,17,Sina Nikoo,EQ-42-028,Projector Optoma,9/1/2026 11:00,9/5/2026 11:00,9/8/2026 10:00,3,15000,NULL,No Fine Recorded
+59,36,6,Zahra Moradi,EQ-42-004,Laptop ASUS,7/5/2026 10:30,7/9/2026 10:30,7/11/2026 14:00,3,15000,10000,Mismatch
+60,36,6,Zahra Moradi,EQ-42-023,Projector Sony,7/5/2026 10:30,7/9/2026 10:30,7/11/2026 14:00,3,15000,10000,Mismatch
+67,41,11,Amir Mousavi,EQ-42-006,Laptop MSI,8/1/2026 14:30,8/5/2026 14:30,8/7/2026 13:00,2,10000,10000,Correct
+68,41,11,Amir Mousavi,EQ-42-025,Projector Epson,8/1/2026 14:30,8/5/2026 14:30,8/7/2026 13:00,2,10000,10000,Correct
+70,43,13,Hamid Sadeghi,EQ-42-007,Laptop Apple,8/10/2026 11:30,8/14/2026 11:30,8/16/2026 10:00,2,10000,10000,Correct
+71,43,13,Hamid Sadeghi,EQ-42-026,Projector BenQ,8/10/2026 11:30,8/14/2026 11:30,8/16/2026 10:00,2,10000,10000,Correct
+56,34,4,Maryam Karimi,EQ-42-053,Microphone Shure,6/25/2026 14:30,6/29/2026 14:30,7/1/2026 9:00,2,10000,5000,Mismatch
+72,44,14,Mina Akbari,EQ-42-061,Firewall Fortinet,8/15/2026 10:30,8/19/2026 10:30,8/21/2026 9:00,2,10000,10000,Correct
+73,44,14,Mina Akbari,EQ-42-062,Network Analyzer Fluke,8/15/2026 10:30,8/19/2026 10:30,8/21/2026 9:00,2,10000,10000,Correct
+79,48,18,Parisa Sharifi,EQ-42-064,Blood Pressure Monitor Omron,9/5/2026 14:30,9/9/2026 14:30,9/11/2026 13:00,2,10000,NULL,No Fine Recorded
+54,33,3,Reza Hosseini,EQ-42-003,Laptop Lenovo,6/20/2026 11:30,6/24/2026 11:30,6/26/2026 10:00,2,10000,10000,Correct
+55,33,3,Reza Hosseini,EQ-42-022,Projector BenQ,6/20/2026 11:30,6/24/2026 11:30,6/26/2026 10:00,2,10000,10000,Correct
+61,37,7,Hossein Rezaei,EQ-42-056,Audio Interface Focusrite,7/10/2026 12:00,7/14/2026 12:00,7/15/2026 10:00,1,5000,5000,Correct
+82,50,20,Mahsa Alavi,EQ-42-065,Drawing Tablet Wacom,9/15/2026 11:30,9/19/2026 11:30,9/20/2026 10:00,1,5000,NULL,No Fine Recorded
+63,39,9,Mehdi Nazari,EQ-42-005,Laptop Acer,7/20/2026 9:30,7/24/2026 9:30,7/25/2026 8:00,1,5000,5000,Correct
+64,39,9,Mehdi Nazari,EQ-42-024,Projector Optoma,7/20/2026 9:30,7/24/2026 9:30,7/25/2026 8:00,1,5000,5000,Correct

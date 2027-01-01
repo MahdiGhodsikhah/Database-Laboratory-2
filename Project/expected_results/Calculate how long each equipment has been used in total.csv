@@ -1,0 +1,66 @@
+equipment_id,equipment_code,equipment_name,faculty_name,category_name,times_borrowed,total_hours_used,total_days_used
+10,EQ-42-010,Laptop Lenovo,Faculty of Science,Laptops,3,380,15.83
+8,EQ-42-008,Laptop Dell,Faculty of Science,Laptops,3,379,15.79
+22,EQ-42-022,Projector BenQ,Faculty of Science,Projectors,3,374,15.58
+9,EQ-42-009,Laptop HP,Faculty of Engineering,Laptops,3,356,14.83
+23,EQ-42-023,Projector Sony,Faculty of Computer Science,Projectors,3,355,14.79
+4,EQ-42-004,Laptop ASUS,Faculty of Computer Science,Laptops,3,336,14
+7,EQ-42-007,Laptop Apple,Faculty of Computer Science,Laptops,3,331,13.79
+3,EQ-42-003,Laptop Lenovo,Faculty of Science,Laptops,3,330,13.75
+6,EQ-42-006,Laptop MSI,Faculty of Engineering,Laptops,3,330,13.75
+5,EQ-42-005,Laptop Acer,Faculty of Computer Science,Laptops,3,308,12.83
+27,EQ-42-027,Projector Sony,Faculty of Engineering,Projectors,3,303,12.63
+29,EQ-42-029,Projector Epson,Faculty of Computer Science,Projectors,3,302,12.58
+24,EQ-42-024,Projector Optoma,Faculty of Engineering,Projectors,3,301,12.54
+2,EQ-42-002,Laptop HP,Faculty of Engineering,Laptops,3,282,11.75
+28,EQ-42-028,Projector Optoma,Faculty of Science,Projectors,3,279,11.63
+25,EQ-42-025,Projector Epson,Faculty of Science,Projectors,3,277,11.54
+26,EQ-42-026,Projector BenQ,Faculty of Computer Science,Projectors,3,276,11.5
+1,EQ-42-001,Laptop Dell,Faculty of Engineering,Laptops,3,265,11.04
+11,EQ-42-011,Laptop ASUS,Faculty of Computer Science,Laptops,3,259,10.79
+12,EQ-42-012,Laptop Acer,Faculty of Engineering,Laptops,3,258,10.75
+32,EQ-42-032,Projector Optoma,Faculty of Computer Science,Projectors,2,255,10.63
+21,EQ-42-021,Projector Epson,Faculty of Engineering,Projectors,2,238,9.92
+13,EQ-42-013,Laptop MSI,Faculty of Computer Science,Laptops,3,236,9.83
+19,EQ-42-019,Laptop Acer,Faculty of Computer Science,Laptops,3,236,9.83
+14,EQ-42-014,Laptop Apple,Faculty of Computer Science,Laptops,3,235,9.79
+17,EQ-42-017,Laptop Lenovo,Faculty of Science,Laptops,3,235,9.79
+18,EQ-42-018,Laptop ASUS,Faculty of Engineering,Laptops,3,235,9.79
+20,EQ-42-020,Laptop MSI,Faculty of Arts,Laptops,3,234,9.75
+15,EQ-42-015,Laptop Dell,Faculty of Science,Laptops,3,234,9.75
+16,EQ-42-016,Laptop HP,Faculty of Engineering,Laptops,3,234,9.75
+55,EQ-42-055,Speaker JBL,Faculty of Arts,Audio Equipment,2,217,9.04
+54,EQ-42-054,Microphone Rode,Faculty of Arts,Audio Equipment,2,217,9.04
+60,EQ-42-060,Access Point Ubiquiti,Faculty of Computer Science,Network Equipment,2,215,8.96
+39,EQ-42-039,Camera Canon,Faculty of Computer Science,Cameras,2,208,8.67
+57,EQ-42-057,Mixer Behringer,Faculty of Engineering,Audio Equipment,2,194,8.08
+58,EQ-42-058,Router Cisco,Faculty of Computer Science,Network Equipment,2,191,7.96
+59,EQ-42-059,Switch Cisco,Faculty of Computer Science,Network Equipment,2,191,7.96
+52,EQ-42-052,Autoclave Tuttnauer,Faculty of Medicine,Laboratory Equipment,2,179,7.46
+51,EQ-42-051,Incubator Memmert,Faculty of Science,Laboratory Equipment,2,179,7.46
+63,EQ-42-063,Stethoscope Littmann,Faculty of Medicine,Medical Devices,2,166,6.92
+43,EQ-42-043,Microscope Olympus,Faculty of Science,Laboratory Equipment,2,160,6.67
+44,EQ-42-044,Microscope Zeiss,Faculty of Science,Laboratory Equipment,2,160,6.67
+62,EQ-42-062,Network Analyzer Fluke,Faculty of Computer Science,Network Equipment,2,142,5.92
+64,EQ-42-064,Blood Pressure Monitor Omron,Faculty of Medicine,Medical Devices,2,142,5.92
+61,EQ-42-061,Firewall Fortinet,Faculty of Computer Science,Network Equipment,2,142,5.92
+53,EQ-42-053,Microphone Shure,Faculty of Arts,Audio Equipment,2,138,5.75
+33,EQ-42-033,Camera Canon,Faculty of Arts,Cameras,2,133,5.54
+45,EQ-42-045,Oscilloscope Tektronix,Faculty of Engineering,Laboratory Equipment,2,132,5.5
+46,EQ-42-046,Oscilloscope Rigol,Faculty of Engineering,Laboratory Equipment,2,132,5.5
+36,EQ-42-036,Camera Canon,Faculty of Arts,Cameras,2,131,5.46
+35,EQ-42-035,Camera Sony,Faculty of Arts,Cameras,2,131,5.46
+65,EQ-42-065,Drawing Tablet Wacom,Faculty of Arts,Art Supplies,2,118,4.92
+56,EQ-42-056,Audio Interface Focusrite,Faculty of Arts,Audio Equipment,2,118,4.92
+34,EQ-42-034,Camera Nikon,Faculty of Arts,Cameras,2,116,4.83
+38,EQ-42-038,Camera Sony,Faculty of Arts,Cameras,2,107,4.46
+30,EQ-42-030,Projector BenQ,Faculty of Engineering,Projectors,2,107,4.46
+37,EQ-42-037,Camera Nikon,Faculty of Science,Cameras,2,107,4.46
+41,EQ-42-041,Camera Sony,Faculty of Arts,Cameras,2,106,4.42
+40,EQ-42-040,Camera Nikon,Faculty of Science,Cameras,2,106,4.42
+42,EQ-42-042,Camera Canon,Faculty of Computer Science,Cameras,2,105,4.38
+47,EQ-42-047,Spectrum Analyzer,Faculty of Engineering,Laboratory Equipment,2,103,4.29
+48,EQ-42-048,Centrifuge Eppendorf,Faculty of Science,Laboratory Equipment,2,103,4.29
+49,EQ-42-049,pH Meter Mettler,Faculty of Science,Laboratory Equipment,2,102,4.25
+50,EQ-42-050,Spectrometer Thermo,Faculty of Science,Laboratory Equipment,2,102,4.25
+31,EQ-42-031,Projector Sony,Faculty of Science,Projectors,1,0,0
