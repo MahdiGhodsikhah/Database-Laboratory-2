@@ -4,8 +4,6 @@ Equipment Management System - README
 
 Project: University Equipment Reservation, Loan, Repair, and Fine Management System
 Author: Mahdi Ghodsikhah
-Date: December 2026
-MySQL Version: 8.0 or higher recommended
 
 ================================================================================
 PROJECT PARAMETERS
@@ -236,6 +234,21 @@ Solution: Check secure_file_priv setting and file permissions
 
 Problem: Trigger doesn't fire
 Solution: Verify MySQL version 8.0+, check trigger creation in schema.sql
+
+Problem: Warning 1329 "No data - zero rows fetched" in transactions.sql
+Solution: This is NORMAL and EXPECTED. Some transactions reference sample IDs
+         that may not exist or may have already been processed. These are
+         demonstration examples, not production code.
+
+Problem: Error 1175 "Safe update mode" in transactions.sql
+Solution: The script automatically handles this by temporarily disabling
+         SQL_SAFE_UPDATES. If you still get this error, you can manually
+         disable it in: Edit > Preferences > SQL Editor > uncheck
+         "Safe Updates" then reconnect.
+
+Problem: "Incorrect datetime value: '2026-02-29'" in seed.sql
+Solution: Already fixed - 2026 is not a leap year, so Feb has only 28 days.
+         The file now uses 2026-02-28 instead.
 
 ================================================================================
 MYSQL WORKBENCH QUICK START

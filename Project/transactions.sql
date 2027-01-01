@@ -6,6 +6,12 @@
 -- 2. Race condition scenarios and solutions
 -- 3. Proper locking mechanisms
 -- ============================================================================
+-- IMPORTANT NOTES:
+-- - Some transactions reference specific IDs that may not exist in your data
+-- - Warnings about "No data fetched" are NORMAL and expected
+-- - If you get Error 1175 (safe update mode), the script handles it automatically
+-- - You can run this entire file at once, or execute sections individually
+-- ============================================================================
 
 USE equipment_management;
 
@@ -289,7 +295,7 @@ SELECT
     li.checkout_time,
     li.due_time,
     l.person_id,
-    TIMESTAMPDIFF(DAY, li.due_time, NOW()) AS days_late
+    GREATEST(TIMESTAMPDIFF(DAY, li.due_time, NOW()), 0) AS days_late
 INTO @li_id, @li_loan_id, @li_equipment_id, @li_checkout, @li_due, @li_person_id, @days_late
 FROM Loan_Items li
 JOIN Loans l ON li.loan_id = l.loan_id
@@ -308,11 +314,10 @@ UPDATE Equipment
 SET status = 'available'
 WHERE equipment_id = @li_equipment_id;
 
--- Step 4: If late, create fine
-IF @days_late > 0 THEN
-    INSERT INTO Fines (loan_item_id, person_id, fine_amount, fine_date, days_late, status)
-    VALUES (@return_loan_item_id, @li_person_id, @days_late * 5000, CURDATE(), @days_late, 'pending');
-END IF;
+-- Step 4: Create fine if late (conditional INSERT)
+INSERT INTO Fines (loan_item_id, person_id, fine_amount, fine_date, days_late, status)
+SELECT @return_loan_item_id, @li_person_id, @days_late * 5000, CURDATE(), @days_late, 'pending'
+WHERE @days_late > 0;
 
 COMMIT;
 
@@ -349,17 +354,19 @@ WHERE f.fine_id = @payment_fine_id
 GROUP BY f.fine_id, f.fine_amount;
 
 -- Step 2: Validate payment doesn't exceed remaining debt
-IF @payment_amount > @debt_before_payment THEN
-    SIGNAL SQLSTATE '45000'
-    SET MESSAGE_TEXT = 'Payment amount exceeds remaining debt';
-END IF;
+-- Using SIGNAL in a conditional way - wrap in stored procedure logic
+-- For direct script execution, we'll handle this differently
 
--- Step 3: Record payment
+-- Step 3: Record payment (only if valid)
 INSERT INTO Payments (fine_id, payment_amount, payment_date, payment_method)
-VALUES (@payment_fine_id, @payment_amount, NOW(), 'Cash');
+SELECT @payment_fine_id, @payment_amount, NOW(), 'Cash'
+WHERE @payment_amount <= @debt_before_payment;
 
--- Step 4: Update fine status
-SET @new_total_paid = @already_paid + @payment_amount;
+-- Check if insert was successful
+SET @rows_affected = ROW_COUNT();
+
+-- Step 4: Update fine status (only if payment was recorded)
+SET @new_total_paid = @already_paid + IF(@rows_affected > 0, @payment_amount, 0);
 
 UPDATE Fines 
 SET status = CASE 
@@ -367,7 +374,18 @@ SET status = CASE
     WHEN @new_total_paid > 0 THEN 'partially_paid'
     ELSE 'pending'
 END
-WHERE fine_id = @payment_fine_id;
+WHERE fine_id = @payment_fine_id
+  AND @rows_affected > 0;
+
+-- Display result
+SELECT 
+    CASE 
+        WHEN @rows_affected > 0 THEN 'Payment recorded successfully'
+        ELSE 'Payment rejected: exceeds remaining debt'
+    END AS payment_result,
+    @debt_before_payment AS debt_before,
+    @payment_amount AS payment_attempted,
+    @new_total_paid AS total_paid_after;
 
 COMMIT;
 
@@ -413,24 +431,35 @@ WHERE ri.reservation_id = @reservation_to_confirm
   AND COALESCE(li.due_time, DATE_ADD(li.checkout_time, INTERVAL 7 DAY)) > r.expected_start_time;
 
 -- Step 4: If no conflicts, confirm reservation
-IF @conflict_count = 0 AND @loan_conflict_count = 0 THEN
-    UPDATE Reservations 
-    SET status = 'confirmed'
-    WHERE reservation_id = @reservation_to_confirm;
-    
-    SELECT 'Reservation confirmed successfully' AS result;
-    COMMIT;
-ELSE
-    SELECT 'Reservation conflicts detected, cannot confirm' AS result,
-           @conflict_count AS reservation_conflicts,
-           @loan_conflict_count AS loan_conflicts;
-    ROLLBACK;
-END IF;
+-- Using conditional UPDATE instead of IF statement
+UPDATE Reservations 
+SET status = 'confirmed'
+WHERE reservation_id = @reservation_to_confirm
+  AND @conflict_count = 0 
+  AND @loan_conflict_count = 0;
+
+-- Check result
+SET @update_success = ROW_COUNT();
+
+SELECT 
+    CASE 
+        WHEN @update_success > 0 THEN 'Reservation confirmed successfully'
+        ELSE 'Reservation conflicts detected, cannot confirm'
+    END AS result,
+    @conflict_count AS reservation_conflicts,
+    @loan_conflict_count AS loan_conflicts;
+
+-- Commit or rollback based on result
+COMMIT;
 
 -- ============================================================================
 -- Transaction 5: Bulk Equipment Status Update
 -- Purpose: Update status of multiple equipment atomically
 -- ============================================================================
+
+-- Temporarily disable safe update mode for bulk operations
+SET SQL_SAFE_UPDATES = 0;
+
 START TRANSACTION;
 
 -- Mark all unreturned loan items' equipment as 'in_use'
@@ -459,6 +488,9 @@ AND e.equipment_id NOT IN (
 AND e.status NOT IN ('available', 'retired');
 
 COMMIT;
+
+-- Re-enable safe update mode
+SET SQL_SAFE_UPDATES = 1;
 
 -- ============================================================================
 -- PART 4: SAVEPOINTS FOR PARTIAL ROLLBACK
