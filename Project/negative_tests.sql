@@ -5,6 +5,13 @@
 -- These tests should FAIL or be REJECTED by the database
 -- Expected behavior is documented for each test
 -- ============================================================================
+-- IMPORTANT NOTES:
+-- - All tests in this file are DESIGNED TO FAIL
+-- - If a test succeeds (no error), there's a problem with constraints
+-- - Some tests may show warnings before the actual error - this is normal
+-- - Run this file AFTER schema.sql and seed.sql
+-- - The database should remain consistent after all failed operations
+-- ============================================================================
 
 USE equipment_management;
 
@@ -17,10 +24,10 @@ SELECT '=== TEST 1: Payment Exceeding Fine Amount ===' AS test_name;
 
 -- Get a fine with known amount
 SELECT 
-    fine_id,
-    fine_amount,
-    COALESCE(SUM(payment_amount), 0) AS total_paid,
-    fine_amount - COALESCE(SUM(payment_amount), 0) AS remaining
+    f.fine_id,
+    f.fine_amount,
+    COALESCE(SUM(p.payment_amount), 0) AS total_paid,
+    f.fine_amount - COALESCE(SUM(p.payment_amount), 0) AS remaining
 FROM Fines f
 LEFT JOIN Payments p ON f.fine_id = p.fine_id
 WHERE f.fine_id = 1
@@ -56,33 +63,42 @@ SELECT 'TEST 2 Expected: UPDATE REJECTED - Return time before checkout time' AS 
 -- ============================================================================
 -- TEST 3: Overlapping Confirmed Reservations
 -- Business Rule: Two confirmed reservations for same equipment cannot overlap
--- Expected: INSERT should fail or trigger should prevent it
+-- Expected: INSERT/UPDATE should fail due to trigger
 -- ============================================================================
 SELECT '=== TEST 3: Overlapping Confirmed Reservations ===' AS test_name;
 
--- Create a test reservation
+-- Create a test reservation (pending first, then confirm)
 INSERT INTO Reservations (person_id, reservation_date, expected_start_time, expected_end_time, status)
-VALUES (1, NOW(), '2026-12-10 09:00:00', '2026-12-12 17:00:00', 'confirmed');
+VALUES (1, NOW(), '2026-12-10 09:00:00', '2026-12-12 17:00:00', 'pending');
 
 SET @test_reservation_1 = LAST_INSERT_ID();
 
 INSERT INTO Reservation_Items (reservation_id, equipment_id)
 VALUES (@test_reservation_1, 50);  -- Using equipment that exists
 
--- Try to create overlapping confirmed reservation (should FAIL)
+-- Confirm the first reservation
+UPDATE Reservations 
+SET status = 'confirmed' 
+WHERE reservation_id = @test_reservation_1;
+
+-- Create second overlapping reservation (pending)
 INSERT INTO Reservations (person_id, reservation_date, expected_start_time, expected_end_time, status)
-VALUES (2, NOW(), '2026-12-11 10:00:00', '2026-12-13 16:00:00', 'confirmed');
+VALUES (2, NOW(), '2026-12-11 10:00:00', '2026-12-13 16:00:00', 'pending');
 
 SET @test_reservation_2 = LAST_INSERT_ID();
 
--- This should trigger the overlap check
 INSERT INTO Reservation_Items (reservation_id, equipment_id)
-VALUES (@test_reservation_2, 50);  -- Same equipment, overlapping time
+VALUES (@test_reservation_2, 50);  -- Same equipment
 
--- Expected Result: Error - "Cannot create reservation: Equipment already reserved"
+-- Try to confirm the second reservation with overlapping time (should FAIL)
+UPDATE Reservations 
+SET status = 'confirmed' 
+WHERE reservation_id = @test_reservation_2;
+
+-- Expected Result: Error - "Cannot confirm reservation: time overlap detected"
 -- Status: SHOULD FAIL
 
-SELECT 'TEST 3 Expected: INSERT REJECTED - Overlapping reservations detected' AS expected_result;
+SELECT 'TEST 3 Expected: UPDATE REJECTED - Overlapping reservations detected' AS expected_result;
 
 -- Cleanup
 DELETE FROM Reservation_Items WHERE reservation_id IN (@test_reservation_1, @test_reservation_2);
@@ -96,8 +112,8 @@ DELETE FROM Reservations WHERE reservation_id IN (@test_reservation_1, @test_res
 SELECT '=== TEST 4: Reply to Note from Different Loan ===' AS test_name;
 
 -- Get two different loans
-SELECT MIN(loan_id) INTO @loan_a FROM Loans LIMIT 1;
-SELECT MAX(loan_id) INTO @loan_b FROM Loans WHERE loan_id != @loan_a LIMIT 1;
+SELECT loan_id INTO @loan_a FROM Loans ORDER BY loan_id ASC LIMIT 1;
+SELECT loan_id INTO @loan_b FROM Loans WHERE loan_id != @loan_a ORDER BY loan_id DESC LIMIT 1;
 
 -- Create a note in loan A
 INSERT INTO Notes (loan_id, parent_note_id, author_person_id, note_text, created_at)
@@ -255,16 +271,30 @@ SELECT 'TEST 10 Expected: INSERT REJECTED - End time before start time' AS expec
 -- ============================================================================
 SELECT '=== TEST 11: Multiple Fines for Same Loan Item ===' AS test_name;
 
--- Get a loan item that already has a fine
-SELECT loan_item_id, person_id INTO @fined_item, @fined_person
-FROM Fines 
-LIMIT 1;
+-- Check if any fines exist, if not create one for testing
+SET @test_fine_exists = (SELECT COUNT(*) FROM Fines);
 
--- Try to create another fine for same loan item (should FAIL)
+-- Get or create a fined loan item
+SELECT COALESCE(
+    (SELECT loan_item_id FROM Fines LIMIT 1),
+    (SELECT loan_item_id FROM Loan_Items WHERE return_time IS NOT NULL LIMIT 1)
+) INTO @fined_item;
+
+SELECT COALESCE(
+    (SELECT person_id FROM Fines LIMIT 1),
+    (SELECT l.person_id FROM Loans l JOIN Loan_Items li ON l.loan_id = li.loan_id WHERE li.loan_item_id = @fined_item LIMIT 1)
+) INTO @fined_person;
+
+-- If no fine exists for this item, create one
+INSERT IGNORE INTO Fines (loan_item_id, person_id, fine_amount, fine_date, days_late, status)
+SELECT @fined_item, @fined_person, 5000.00, NOW(), 1, 'pending'
+WHERE NOT EXISTS (SELECT 1 FROM Fines WHERE loan_item_id = @fined_item);
+
+-- Now try to create another fine for same loan item (should FAIL)
 INSERT INTO Fines (loan_item_id, person_id, fine_amount, fine_date, days_late, status)
 VALUES (@fined_item, @fined_person, 10000.00, NOW(), 2, 'pending');
 
--- Expected Result: Error - Duplicate entry for key 'uk_fine_loanitem'
+-- Expected Result: Error - Duplicate entry for key 'loan_item_id' (UNIQUE constraint)
 -- Status: SHOULD FAIL
 
 SELECT 'TEST 11 Expected: INSERT REJECTED - Multiple fines for same loan item' AS expected_result;
