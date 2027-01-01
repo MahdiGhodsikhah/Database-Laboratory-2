@@ -1,4 +1,5 @@
 use store
+-- Mahdi Ghodsikhah
 -- 1
 -- کلید خارجی customer_id توی جدول orders هست
 -- کلید خارجی order_id توی جدول order_items هست
