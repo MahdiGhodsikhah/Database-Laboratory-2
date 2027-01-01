@@ -763,12 +763,7 @@ INSERT INTO Payments (fine_id, payment_amount, payment_date, payment_method) VAL
 (15, 10000.00, '2026-08-03 12:00:00', 'Bank Transfer'),
 (15, 5000.00, '2026-08-10 11:00:00', 'Cash'),
 (18, 15000.00, '2026-08-15 09:00:00', 'Credit Card'),
-(18, 5000.00, '2026-08-25 10:00:00', 'Cash'),
--- Additional payments
-(1, 0.00, '2026-06-23 10:30:00', 'Cash'), -- Duplicate receipt
-(3, 0.00, '2026-06-27 09:30:00', 'Bank Transfer'), -- Duplicate receipt
-(7, 0.00, '2026-07-11 10:30:00', 'Credit Card'), -- Duplicate receipt
-(14, 0.00, '2026-08-03 11:30:00', 'Cash'); -- Duplicate receipt
+(18, 5000.00, '2026-08-25 10:00:00', 'Cash');
 
 -- Re-enable foreign key checks
 SET FOREIGN_KEY_CHECKS = 1;

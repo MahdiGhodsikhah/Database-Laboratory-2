@@ -22,7 +22,10 @@ USE equipment_management;
 -- ============================================================================
 SELECT '=== TEST 1: Payment Exceeding Fine Amount ===' AS test_name;
 
--- Get a fine with known amount
+-- Get an existing fine (or skip if none exist)
+SELECT COUNT(*) INTO @fine_count FROM Fines;
+
+-- Only run this test if fines exist
 SELECT 
     f.fine_id,
     f.fine_amount,
@@ -30,17 +33,25 @@ SELECT
     f.fine_amount - COALESCE(SUM(p.payment_amount), 0) AS remaining
 FROM Fines f
 LEFT JOIN Payments p ON f.fine_id = p.fine_id
-WHERE f.fine_id = 1
-GROUP BY f.fine_id, f.fine_amount;
+WHERE @fine_count > 0
+GROUP BY f.fine_id, f.fine_amount
+LIMIT 1;
 
--- Try to pay more than remaining debt (should FAIL)
+-- Get the first fine_id for testing
+SELECT fine_id INTO @test_fine_id FROM Fines LIMIT 1;
+
+-- Try to pay more than fine amount (should FAIL)
 INSERT INTO Payments (fine_id, payment_amount, payment_date, payment_method)
-VALUES (1, 999999.00, NOW(), 'Cash');
+SELECT @test_fine_id, 999999.00, NOW(), 'Cash'
+WHERE @fine_count > 0;
 
 -- Expected Result: Error message "Total payments cannot exceed fine amount"
 -- Status: SHOULD FAIL
 
-SELECT 'TEST 1 Expected: INSERT REJECTED - Payment exceeds fine amount' AS expected_result;
+SELECT CASE 
+    WHEN @fine_count > 0 THEN 'TEST 1 Expected: INSERT REJECTED - Payment exceeds fine amount'
+    ELSE 'TEST 1 SKIPPED - No fines exist in database'
+END AS expected_result;
 
 -- ============================================================================
 -- TEST 2: Return Time Before Checkout Time
@@ -49,16 +60,30 @@ SELECT 'TEST 1 Expected: INSERT REJECTED - Payment exceeds fine amount' AS expec
 -- ============================================================================
 SELECT '=== TEST 2: Return Time Before Checkout Time ===' AS test_name;
 
+-- Get an actual loan item from the database
+SELECT 
+    loan_item_id, 
+    checkout_time, 
+    return_time 
+INTO @test_loan_item, @test_checkout, @test_return
+FROM Loan_Items 
+WHERE return_time IS NOT NULL
+LIMIT 1;
+
 -- Try to set return time before checkout time (should FAIL)
 UPDATE Loan_Items
-SET return_time = '2026-01-01 08:00:00'
-WHERE loan_item_id = 1
-  AND checkout_time = '2026-01-10 09:30:00';
+SET return_time = DATE_SUB(checkout_time, INTERVAL 1 HOUR)
+WHERE loan_item_id = @test_loan_item;
 
 -- Expected Result: Error - CHECK constraint 'chk_loanitem_return_after_checkout' failed
 -- Status: SHOULD FAIL
 
 SELECT 'TEST 2 Expected: UPDATE REJECTED - Return time before checkout time' AS expected_result;
+
+-- Restore original return time
+UPDATE Loan_Items
+SET return_time = @test_return
+WHERE loan_item_id = @test_loan_item;
 
 -- ============================================================================
 -- TEST 3: Overlapping Confirmed Reservations
