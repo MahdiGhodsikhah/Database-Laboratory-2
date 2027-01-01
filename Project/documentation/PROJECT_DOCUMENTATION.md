@@ -1,455 +1,457 @@
-# سیستم مدیریت تجهیزات - مستندات پروژه
+# Equipment Management System - Project Documentation
 
-## اطلاعات پروژه
+## Project Information
 
-**عنوان پروژه:** سیستم مدیریت رزرو، امانت، تعمیر و جریمه تجهیزات دانشگاه  
-**درس:** آزمایشگاه پایگاه داده ۲  
-
----
-
-## فهرست مطالب
-
-1. [پارامترهای پروژه](#پارامترهای-پروژه)
-2. [طراحی پایگاه داده](#طراحی-پایگاه-داده)
-3. [نمودار موجودیت-ارتباط](#نمودار-موجودیت-ارتباط)
-4. [دیکشنری داده](#دیکشنری-داده)
-5. [وابستگی‌های تابعی و نرمال‌سازی](#وابستگی‌های-تابعی-و-نرمال‌سازی)
-6. [پیاده‌سازی قوانین کسب‌وکار](#پیاده‌سازی-قوانین-کسب‌وکار)
-7. [خلاصه داده‌های نمونه](#خلاصه-داده‌های-نمونه)
-8. [گزارش‌های پرس‌وجو](#گزارش‌های-پرس‌وجو)
-9. [تحلیل همروندی](#تحلیل-همروندی)
-10. [تحلیل عملکرد](#تحلیل-عملکرد)
-11. [تست و اعتبارسنجی](#تست-و-اعتبارسنجی)
-12. [فرضیات و تصمیمات طراحی](#فرضیات-و-تصمیمات-طراحی)
+**Project Title:** University Equipment Reservation, Loan, Repair, and Fine Management System  
+**Course:** Database Laboratory 2  
+**Date:** 2026-12-30  
+**Database:** MySQL 8.0+
 
 ---
 
-## پارامترهای پروژه
+## Table of Contents
 
-پارامترهای زیر بر اساس دو رقم آخر شماره دانشجویی (D = 42) شخصی‌سازی شده‌اند:
-
-| پارامتر | فرمول | مقدار |
-|---------|-------|-------|
-| **D (پسوند شماره دانشجویی)** | ۲ رقم آخر | 42 |
-| **مدت زمان امانت استاندارد** | 2 + (D % 5) | ۴ روز |
-| **نرخ جریمه روزانه** | 5000 + 1000 × (D % 6) | ۵۰۰۰ تومان |
-| **زمان پایه (T)** | 2026-12-01 10:00:00 + D ساعت | 2026-12-02 04:00:00 |
-
-### محاسبه جریمه
-
-- تأخیر کسری یک روز به‌عنوان یک روز کامل محاسبه می‌شود (استفاده از تابع CEILING)
-- جریمه برای N روز تأخیر: **N × 5000 = N × 5000 تومان**
-- جریمه‌ها فقط پس از بازگرداندن تجهیزات ثبت می‌شوند
-- برای اقلام بازنگردانده، جریمه‌های تخمینی تا زمان T محاسبه می‌شوند
+1. [Project Parameters](#project-parameters)
+2. [Database Design](#database-design)
+3. [Entity Relationship Diagram](#entity-relationship-diagram)
+4. [Data Dictionary](#data-dictionary)
+5. [Functional Dependencies and Normalization](#functional-dependencies-and-normalization)
+6. [Business Rules Implementation](#business-rules-implementation)
+7. [Sample Data Summary](#sample-data-summary)
+8. [Query Reports](#query-reports)
+9. [Concurrency Analysis](#concurrency-analysis)
+10. [Performance Analysis](#performance-analysis)
+11. [Testing and Validation](#testing-and-validation)
+12. [Assumptions and Design Decisions](#assumptions-and-design-decisions)
 
 ---
 
-## طراحی پایگاه داده
+## Project Parameters
 
-### نمای کلی
+The following parameters are customized based on the last two digits of the student ID (D = 42):
 
-پایگاه داده شامل **۱۲ جدول** است که به گروه‌های منطقی زیر سازماندهی شده‌اند:
+| Parameter | Formula | Value |
+|-----------|---------|-------|
+| **D (Student ID suffix)** | Last 2 digits | 42 |
+| **Standard Loan Period** | 2 + (D % 5) | 4 days |
+| **Daily Fine Rate** | 5000 + 1000 × (D % 6) | 5000 Toman |
+| **Base Time (T)** | 2026-12-01 10:00:00 + D hours | 2026-12-02 04:00:00 |
 
-#### موجودیت‌های اصلی
-- **Faculties**: دانشکده‌های دانشگاه که مالک تجهیزات هستند
-- **Equipment_Categories**: دسته‌بندی‌های تجهیزات
-- **People**: دانشجویان و کارکنان که تجهیزات را امانت می‌گیرند
-- **Equipment**: اقلام فیزیکی تجهیزات
+### Fine Calculation
 
-#### موجودیت‌های تراکنش
-- **Reservations**: رزروهای تجهیزات
-- **Reservation_Items**: اقلام هر رزرو
-- **Loans**: امانت‌های واقعی تجهیزات
-- **Loan_Items**: اقلام هر امانت
-
-#### موجودیت‌های پشتیبان
-- **Repair_Periods**: سوابق نگهداری و تعمیر
-- **Notes**: نظرات و پاسخ‌ها روی امانت‌ها
-- **Fines**: جریمه‌های بازگشت دیرهنگام
-- **Payments**: پرداخت جریمه‌ها (پشتیبانی از اقساط)
-
-### اصول طراحی
-
-1. **نرمال‌سازی**: تمام جداول در فرم نرمال سوم (3NF) هستند تا افزونگی کاهش یابد
-2. **یکپارچگی ارجاعی**: کلیدهای خارجی روابط را اعمال می‌کنند
-3. **اعتبارسنجی داده**: محدودیت‌های CHECK کیفیت داده را تضمین می‌کنند
-4. **قابلیت حسابرسی**: برچسب‌های زمانی ایجاد رکورد را ردیابی می‌کنند
-5. **حذف نرم**: داده‌های تاریخی مهم حفظ می‌شوند
+- Partial day delay counts as full day (using CEILING function)
+- Fine for N days late: **N × 5000 = N × 5000 Toman**
+- Fines are recorded only after equipment is returned
+- For unreturned items, estimated fines are calculated up to time T
 
 ---
 
-## نمودار موجودیت-ارتباط
+## Database Design
 
-![نمودار ERD](ERD_Diagram.png)
+### Overview
 
-### روابط کلیدی
+The database consists of **12 tables** organized into the following logical groups:
 
-| رابطه | نوع | توضیحات |
-|-------|-----|---------|
-| Faculty ← Equipment | 1:N | هر تجهیز متعلق به یک دانشکده است |
-| Category ← Equipment | 1:N | هر تجهیز متعلق به یک دسته است |
-| Person ← Loans | 1:N | هر شخص می‌تواند چند امانت داشته باشد |
-| Person ← Reservations | 1:N | هر شخص می‌تواند چند رزرو داشته باشد |
-| Loan ← Loan_Items | 1:N | هر امانت شامل چند قلم است |
-| Reservation ← Reservation_Items | 1:N | هر رزرو شامل چند قلم است |
-| Equipment ← Loan_Items | 1:N | هر تجهیز می‌تواند در چند امانت باشد (در طول زمان) |
-| Equipment ← Repair_Periods | 1:N | تجهیزات می‌توانند چند دوره تعمیر داشته باشند |
-| Loan ← Notes | 1:N | هر امانت می‌تواند چند یادداشت داشته باشد |
-| Note ← Note (خودارجاع) | 0:1 | یادداشت‌ها می‌توانند یادداشت والد داشته باشند (پاسخ‌ها) |
-| Loan_Item ← Fine | 1:1 | هر قلم امانت دیرکرده یک جریمه دارد |
-| Fine ← Payments | 1:N | هر جریمه می‌تواند چند پرداخت داشته باشد |
+#### Core Entities
+- **Faculties**: University faculties owning equipment
+- **Equipment_Categories**: Categories for classifying equipment
+- **People**: Students and staff who borrow equipment
+- **Equipment**: Physical equipment items
 
----
+#### Transaction Entities
+- **Reservations**: Equipment reservations
+- **Reservation_Items**: Items in each reservation
+- **Loans**: Actual equipment checkouts
+- **Loan_Items**: Items in each loan
 
-## دیکشنری داده
+#### Support Entities
+- **Repair_Periods**: Maintenance and repair records
+- **Notes**: Comments and replies on loans
+- **Fines**: Late return penalties
+- **Payments**: Fine payments (supports installments)
 
-### جدول: Faculties
+### Design Principles
 
-| ستون | نوع | محدودیت‌ها | توضیحات |
-|------|-----|-----------|---------|
-| faculty_id | INT | PK, AUTO_INCREMENT | شناسه یکتای دانشکده |
-| faculty_name | VARCHAR(100) | NOT NULL, UNIQUE | نام دانشکده |
-| location | VARCHAR(200) | NULL | موقعیت فیزیکی |
-| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | زمان ایجاد رکورد |
-
-**ایندکس‌ها:** idx_faculty_name
+1. **Normalization**: All tables are in 3NF to minimize redundancy
+2. **Referential Integrity**: Foreign keys enforce relationships
+3. **Data Validation**: CHECK constraints ensure data quality
+4. **Auditability**: Timestamps track record creation
+5. **Soft Deletes**: Important historical data is preserved
 
 ---
 
-### جدول: Equipment_Categories
+## Entity Relationship Diagram
 
-| ستون | نوع | محدودیت‌ها | توضیحات |
-|------|-----|-----------|---------|
-| category_id | INT | PK, AUTO_INCREMENT | شناسه یکتای دسته |
-| category_name | VARCHAR(100) | NOT NULL, UNIQUE | نام دسته |
-| description | TEXT | NULL | توضیحات دسته |
-| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | زمان ایجاد رکورد |
+![ERD Diagram](ERD_Diagram.png)
 
-**ایندکس‌ها:** idx_category_name
+### Key Relationships
 
----
-
-### جدول: People
-
-| ستون | نوع | محدودیت‌ها | توضیحات |
-|------|-----|-----------|---------|
-| person_id | INT | PK, AUTO_INCREMENT | شناسه یکتای شخص |
-| national_code | VARCHAR(10) | NOT NULL, UNIQUE | کد ملی |
-| first_name | VARCHAR(50) | NOT NULL | نام |
-| last_name | VARCHAR(50) | NOT NULL | نام خانوادگی |
-| email | VARCHAR(100) | NULL | آدرس ایمیل |
-| phone | VARCHAR(15) | NULL | شماره تلفن |
-| person_type | ENUM | NOT NULL | 'student' یا 'staff' |
-| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | زمان ایجاد رکورد |
-
-**ایندکس‌ها:** idx_national_code, idx_full_name, idx_person_type
-
-**کلیدهای کاندید:** person_id (PK), national_code (UK)
+| Relationship | Type | Description |
+|-------------|------|-------------|
+| Faculty ← Equipment | 1:N | Each equipment belongs to one faculty |
+| Category ← Equipment | 1:N | Each equipment belongs to one category |
+| Person ← Loans | 1:N | Each person can have multiple loans |
+| Person ← Reservations | 1:N | Each person can make multiple reservations |
+| Loan ← Loan_Items | 1:N | Each loan contains multiple items |
+| Reservation ← Reservation_Items | 1:N | Each reservation contains multiple items |
+| Equipment ← Loan_Items | 1:N | Each equipment can be in multiple loans (over time) |
+| Equipment ← Repair_Periods | 1:N | Equipment can have multiple repair periods |
+| Loan ← Notes | 1:N | Each loan can have multiple notes |
+| Note ← Note (self) | 0:1 | Notes can have parent notes (replies) |
+| Loan_Item ← Fine | 1:1 | Each late loan item has one fine |
+| Fine ← Payments | 1:N | Each fine can have multiple payments |
 
 ---
 
-### جدول: Equipment
+## Data Dictionary
 
-| ستون | نوع | محدودیت‌ها | توضیحات |
-|------|-----|-----------|---------|
-| equipment_id | INT | PK, AUTO_INCREMENT | شناسه یکتای تجهیز |
-| equipment_code | VARCHAR(20) | NOT NULL, UNIQUE | کد تجهیز (فرمت EQ-42-NNN) |
-| equipment_name | VARCHAR(100) | NOT NULL | نام تجهیز |
-| model | VARCHAR(100) | NULL | مدل تجهیز |
-| category_id | INT | FK, NOT NULL | ارجاع به Equipment_Categories |
-| faculty_id | INT | FK, NOT NULL | ارجاع به Faculties |
+### Table: Faculties
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| faculty_id | INT | PK, AUTO_INCREMENT | Unique faculty identifier |
+| faculty_name | VARCHAR(100) | NOT NULL, UNIQUE | Faculty name |
+| location | VARCHAR(200) | NULL | Physical location |
+| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Record creation time |
+
+**Indexes:** idx_faculty_name
+
+---
+
+### Table: Equipment_Categories
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| category_id | INT | PK, AUTO_INCREMENT | Unique category identifier |
+| category_name | VARCHAR(100) | NOT NULL, UNIQUE | Category name |
+| description | TEXT | NULL | Category description |
+| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Record creation time |
+
+**Indexes:** idx_category_name
+
+---
+
+### Table: People
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| person_id | INT | PK, AUTO_INCREMENT | Unique person identifier |
+| national_code | VARCHAR(10) | NOT NULL, UNIQUE | National identification number |
+| first_name | VARCHAR(50) | NOT NULL | Person's first name |
+| last_name | VARCHAR(50) | NOT NULL | Person's last name |
+| email | VARCHAR(100) | NULL | Email address |
+| phone | VARCHAR(15) | NULL | Phone number |
+| person_type | ENUM | NOT NULL | 'student' or 'staff' |
+| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Record creation time |
+
+**Indexes:** idx_national_code, idx_full_name, idx_person_type
+
+**Candidate Keys:** person_id (PK), national_code (UK)
+
+---
+
+### Table: Equipment
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| equipment_id | INT | PK, AUTO_INCREMENT | Unique equipment identifier |
+| equipment_code | VARCHAR(20) | NOT NULL, UNIQUE | Equipment code (EQ-42-NNN format) |
+| equipment_name | VARCHAR(100) | NOT NULL | Equipment name |
+| model | VARCHAR(100) | NULL | Equipment model |
+| category_id | INT | FK, NOT NULL | Reference to Equipment_Categories |
+| faculty_id | INT | FK, NOT NULL | Reference to Faculties |
 | status | ENUM | NOT NULL | 'available', 'in_use', 'under_repair', 'retired' |
-| purchase_date | DATE | NULL | تاریخ خرید |
-| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | زمان ایجاد رکورد |
+| purchase_date | DATE | NULL | Date of purchase |
+| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Record creation time |
 
-**محدودیت‌ها:**
+**Constraints:**
 - CHECK: equipment_code REGEXP '^EQ-42-[0-9]{3}$'
 
-**ایندکس‌ها:** idx_equipment_code, idx_equipment_name, idx_category_id, idx_faculty_id, idx_status
+**Indexes:** idx_equipment_code, idx_equipment_name, idx_category_id, idx_faculty_id, idx_status
 
-**کلیدهای کاندید:** equipment_id (PK), equipment_code (UK)
+**Candidate Keys:** equipment_id (PK), equipment_code (UK)
 
 ---
 
-### جدول: Reservations
+### Table: Reservations
 
-| ستون | نوع | محدودیت‌ها | توضیحات |
-|------|-----|-----------|---------|
-| reservation_id | INT | PK, AUTO_INCREMENT | شناسه یکتای رزرو |
-| person_id | INT | FK, NOT NULL | ارجاع به People |
-| reservation_date | DATETIME | NOT NULL | زمان انجام رزرو |
-| expected_start_time | DATETIME | NOT NULL | زمان شروع مورد انتظار |
-| expected_end_time | DATETIME | NOT NULL | زمان پایان مورد انتظار |
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| reservation_id | INT | PK, AUTO_INCREMENT | Unique reservation identifier |
+| person_id | INT | FK, NOT NULL | Reference to People |
+| reservation_date | DATETIME | NOT NULL | When reservation was made |
+| expected_start_time | DATETIME | NOT NULL | Expected checkout time |
+| expected_end_time | DATETIME | NOT NULL | Expected return time |
 | status | ENUM | NOT NULL | 'pending', 'confirmed', 'cancelled', 'completed' |
-| notes | TEXT | NULL | یادداشت‌های اضافی |
-| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | زمان ایجاد رکورد |
+| notes | TEXT | NULL | Additional notes |
+| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Record creation time |
 
-**محدودیت‌ها:**
+**Constraints:**
 - CHECK: expected_end_time > expected_start_time
 
-**ایندکس‌ها:** idx_person_id, idx_reservation_date, idx_time_range, idx_status
+**Indexes:** idx_person_id, idx_reservation_date, idx_time_range, idx_status
 
 ---
 
-### جدول: Reservation_Items
+### Table: Reservation_Items
 
-| ستون | نوع | محدودیت‌ها | توضیحات |
-|------|-----|-----------|---------|
-| reservation_item_id | INT | PK, AUTO_INCREMENT | شناسه یکتای قلم |
-| reservation_id | INT | FK, NOT NULL | ارجاع به Reservations |
-| equipment_id | INT | FK, NOT NULL | ارجاع به Equipment |
-| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | زمان ایجاد رکورد |
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| reservation_item_id | INT | PK, AUTO_INCREMENT | Unique item identifier |
+| reservation_id | INT | FK, NOT NULL | Reference to Reservations |
+| equipment_id | INT | FK, NOT NULL | Reference to Equipment |
+| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Record creation time |
 
-**محدودیت‌ها:**
+**Constraints:**
 - UNIQUE: (reservation_id, equipment_id)
 
-**ایندکس‌ها:** idx_reservation_id, idx_equipment_id
+**Indexes:** idx_reservation_id, idx_equipment_id
 
 ---
 
-### جدول: Loans
+### Table: Loans
 
-| ستون | نوع | محدودیت‌ها | توضیحات |
-|------|-----|-----------|---------|
-| loan_id | INT | PK, AUTO_INCREMENT | شناسه یکتای امانت |
-| person_id | INT | FK, NOT NULL | ارجاع به People |
-| loan_date | DATETIME | NOT NULL | زمان ایجاد امانت |
-| notes | TEXT | NULL | یادداشت‌های اضافی |
-| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | زمان ایجاد رکورد |
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| loan_id | INT | PK, AUTO_INCREMENT | Unique loan identifier |
+| person_id | INT | FK, NOT NULL | Reference to People |
+| loan_date | DATETIME | NOT NULL | Loan creation time |
+| notes | TEXT | NULL | Additional notes |
+| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Record creation time |
 
-**ایندکس‌ها:** idx_loan_person_id, idx_loan_date
+**Indexes:** idx_loan_person_id, idx_loan_date
 
 ---
 
-### جدول: Loan_Items
+### Table: Loan_Items
 
-| ستون | نوع | محدودیت‌ها | توضیحات |
-|------|-----|-----------|---------|
-| loan_item_id | INT | PK, AUTO_INCREMENT | شناسه یکتای قلم |
-| loan_id | INT | FK, NOT NULL | ارجاع به Loans |
-| equipment_id | INT | FK, NOT NULL | ارجاع به Equipment |
-| checkout_time | DATETIME | NOT NULL | زمان امانت گرفتن قلم |
-| due_time | DATETIME | NOT NULL | زمان سررسید بازگشت |
-| return_time | DATETIME | NULL | زمان بازگشت قلم (NULL اگر فعال باشد) |
-| condition_at_checkout | TEXT | NULL | وضعیت تجهیز هنگام امانت |
-| condition_at_return | TEXT | NULL | وضعیت تجهیز هنگام بازگشت |
-| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | زمان ایجاد رکورد |
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| loan_item_id | INT | PK, AUTO_INCREMENT | Unique item identifier |
+| loan_id | INT | FK, NOT NULL | Reference to Loans |
+| equipment_id | INT | FK, NOT NULL | Reference to Equipment |
+| checkout_time | DATETIME | NOT NULL | When item was checked out |
+| due_time | DATETIME | NOT NULL | When item is due back |
+| return_time | DATETIME | NULL | When item was returned (NULL if active) |
+| condition_at_checkout | TEXT | NULL | Equipment condition at checkout |
+| condition_at_return | TEXT | NULL | Equipment condition at return |
+| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Record creation time |
 
-**محدودیت‌ها:**
+**Constraints:**
 - CHECK: due_time > checkout_time
 - CHECK: return_time IS NULL OR return_time >= checkout_time
 
-**ایندکس‌ها:** idx_loan_id, idx_equipment_id, idx_checkout_time, idx_due_time, idx_return_time, idx_active_loans
+**Indexes:** idx_loan_id, idx_equipment_id, idx_checkout_time, idx_due_time, idx_return_time, idx_active_loans
 
-**قانون کسب‌وکار:** هر قلم امانت تاریخ سررسید و بازگشت مستقل دارد
+**Business Rule:** Each loan item has independent due date and return time
 
 ---
 
-### جدول: Repair_Periods
+### Table: Repair_Periods
 
-| ستون | نوع | محدودیت‌ها | توضیحات |
-|------|-----|-----------|---------|
-| repair_id | INT | PK, AUTO_INCREMENT | شناسه یکتای تعمیر |
-| equipment_id | INT | FK, NOT NULL | ارجاع به Equipment |
-| start_time | DATETIME | NOT NULL | زمان شروع تعمیر |
-| end_time | DATETIME | NULL | زمان پایان تعمیر (NULL اگر در حال انجام) |
-| description | TEXT | NULL | توضیحات تعمیر |
-| cost | DECIMAL(10,2) | NULL | هزینه تعمیر |
-| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | زمان ایجاد رکورد |
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| repair_id | INT | PK, AUTO_INCREMENT | Unique repair identifier |
+| equipment_id | INT | FK, NOT NULL | Reference to Equipment |
+| start_time | DATETIME | NOT NULL | Repair start time |
+| end_time | DATETIME | NULL | Repair end time (NULL if ongoing) |
+| description | TEXT | NULL | Repair description |
+| cost | DECIMAL(10,2) | NULL | Repair cost |
+| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Record creation time |
 
-**محدودیت‌ها:**
+**Constraints:**
 - CHECK: end_time IS NULL OR end_time > start_time
 
-**ایندکس‌ها:** idx_equipment_id, idx_time_range, idx_active_repairs
+**Indexes:** idx_equipment_id, idx_time_range, idx_active_repairs
 
 ---
 
-### جدول: Notes
+### Table: Notes
 
-| ستون | نوع | محدودیت‌ها | توضیحات |
-|------|-----|-----------|---------|
-| note_id | INT | PK, AUTO_INCREMENT | شناسه یکتای یادداشت |
-| loan_id | INT | FK, NOT NULL | ارجاع به Loans |
-| parent_note_id | INT | FK, NULL | ارجاع به یادداشت والد (برای پاسخ‌ها) |
-| author_person_id | INT | FK, NOT NULL | ارجاع به People (نویسنده یادداشت) |
-| note_text | TEXT | NOT NULL | محتوای یادداشت |
-| created_at | DATETIME | NOT NULL | زمان ایجاد یادداشت |
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| note_id | INT | PK, AUTO_INCREMENT | Unique note identifier |
+| loan_id | INT | FK, NOT NULL | Reference to Loans |
+| parent_note_id | INT | FK, NULL | Reference to parent note (for replies) |
+| author_person_id | INT | FK, NOT NULL | Reference to People (note author) |
+| note_text | TEXT | NOT NULL | Note content |
+| created_at | DATETIME | NOT NULL | Note creation time |
 
-**ایندکس‌ها:** idx_loan_id, idx_parent_note_id, idx_author_person_id, idx_created_at
+**Indexes:** idx_loan_id, idx_parent_note_id, idx_author_person_id, idx_created_at
 
-**قانون کسب‌وکار:** یادداشت‌های پاسخ باید متعلق به همان امانت والد باشند (توسط تریگر اعمال می‌شود)
+**Business Rule:** Reply notes must belong to same loan as parent note (enforced by trigger)
 
 ---
 
-### جدول: Fines
+### Table: Fines
 
-| ستون | نوع | محدودیت‌ها | توضیحات |
-|------|-----|-----------|---------|
-| fine_id | INT | PK, AUTO_INCREMENT | شناسه یکتای جریمه |
-| loan_item_id | INT | FK, NOT NULL, UNIQUE | ارجاع به Loan_Items |
-| person_id | INT | FK, NOT NULL | ارجاع به People |
-| fine_amount | DECIMAL(10,2) | NOT NULL | مبلغ جریمه |
-| fine_date | DATE | NOT NULL | تاریخ تعیین جریمه |
-| days_late | INT | NOT NULL | تعداد روزهای تأخیر |
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| fine_id | INT | PK, AUTO_INCREMENT | Unique fine identifier |
+| loan_item_id | INT | FK, NOT NULL, UNIQUE | Reference to Loan_Items |
+| person_id | INT | FK, NOT NULL | Reference to People |
+| fine_amount | DECIMAL(10,2) | NOT NULL | Fine amount |
+| fine_date | DATE | NOT NULL | Date fine was assessed |
+| days_late | INT | NOT NULL | Number of days late |
 | status | ENUM | NOT NULL | 'pending', 'paid', 'partially_paid' |
-| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | زمان ایجاد رکورد |
+| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Record creation time |
 
-**محدودیت‌ها:**
+**Constraints:**
 - CHECK: fine_amount >= 0
 - CHECK: days_late > 0
-- UNIQUE: loan_item_id (یک جریمه برای هر قلم امانت)
+- UNIQUE: loan_item_id (one fine per loan item)
 
-**ایندکس‌ها:** idx_loan_item_id, idx_person_id, idx_fine_date, idx_status
+**Indexes:** idx_loan_item_id, idx_person_id, idx_fine_date, idx_status
 
-**کلیدهای کاندید:** fine_id (PK), loan_item_id (UK)
+**Candidate Keys:** fine_id (PK), loan_item_id (UK)
 
 ---
 
-### جدول: Payments
+### Table: Payments
 
-| ستون | نوع | محدودیت‌ها | توضیحات |
-|------|-----|-----------|---------|
-| payment_id | INT | PK, AUTO_INCREMENT | شناسه یکتای پرداخت |
-| fine_id | INT | FK, NOT NULL | ارجاع به Fines |
-| payment_amount | DECIMAL(10,2) | NOT NULL | مبلغ پرداخت |
-| payment_date | DATETIME | NOT NULL | زمان انجام پرداخت |
-| payment_method | VARCHAR(50) | NULL | روش پرداخت (نقدی، کارتی، و غیره) |
-| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | زمان ایجاد رکورد |
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| payment_id | INT | PK, AUTO_INCREMENT | Unique payment identifier |
+| fine_id | INT | FK, NOT NULL | Reference to Fines |
+| payment_amount | DECIMAL(10,2) | NOT NULL | Payment amount |
+| payment_date | DATETIME | NOT NULL | When payment was made |
+| payment_method | VARCHAR(50) | NULL | Payment method (Cash, Card, etc.) |
+| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Record creation time |
 
-**محدودیت‌ها:**
+**Constraints:**
 - CHECK: payment_amount > 0
 
-**ایندکس‌ها:** idx_fine_id, idx_payment_date
+**Indexes:** idx_fine_id, idx_payment_date
 
-**قانون کسب‌وکار:** مجموع پرداخت‌ها نمی‌تواند از مبلغ جریمه بیشتر شود (توسط تریگر اعمال می‌شود)
+**Business Rule:** Total payments cannot exceed fine amount (enforced by trigger)
 
 ---
 
-## وابستگی‌های تابعی و نرمال‌سازی
+## Functional Dependencies and Normalization
 
-### جدول: Equipment
+### Table: Equipment
 
-**وابستگی‌های تابعی:**
+**Functional Dependencies:**
 - equipment_id → equipment_code, equipment_name, model, category_id, faculty_id, status, purchase_date
-- equipment_code → equipment_id (کلید کاندید)
+- equipment_code → equipment_id (candidate key)
 - equipment_code → equipment_name, model, category_id, faculty_id, status, purchase_date
 
-**نرمال‌سازی به 3NF:**
-- **1NF:** تمام صفات اتمی هستند (بدون گروه‌های تکراری)
-- **2NF:** بدون وابستگی جزئی (کلید تک صفته)
-- **3NF:** بدون وابستگی انتقالی
-  - category_name به category_id وابسته است (حل شده: جدول جداگانه Equipment_Categories)
-  - faculty_name به faculty_id وابسته است (حل شده: جدول جداگانه Faculties)
+**Normalization to 3NF:**
+- **1NF:** All attributes are atomic (no repeating groups)
+- **2NF:** No partial dependencies (single-attribute key)
+- **3NF:** No transitive dependencies
+  - category_name depends on category_id (resolved: separate table Equipment_Categories)
+  - faculty_name depends on faculty_id (resolved: separate table Faculties)
 
-### جدول: Loan_Items
+### Table: Loan_Items
 
-**وابستگی‌های تابعی:**
+**Functional Dependencies:**
 - loan_item_id → loan_id, equipment_id, checkout_time, due_time, return_time, conditions
-- loan_id, equipment_id → loan_item_id (کلید کاندید ترکیبی)
+- loan_id, equipment_id → loan_item_id (composite candidate key)
 
-**نرمال‌سازی به 3NF:**
-- **1NF:** ✓ تمام صفات اتمی
-- **2NF:** ✓ بدون وابستگی جزئی (تمام صفات غیرکلیدی به کل کلید وابسته هستند)
-- **3NF:** ✓ بدون وابستگی انتقالی
-  - person_id به loan_id وابسته است (قابل قبول: loan_id بخشی از ارجاع کلید خارجی است)
+**Normalization to 3NF:**
+- **1NF:** ✓ All attributes atomic
+- **2NF:** ✓ No partial dependencies (all non-key attributes depend on entire key)
+- **3NF:** ✓ No transitive dependencies
+  - person_id depends on loan_id (acceptable: loan_id is part of foreign key reference)
 
-### جدول: Fines
+### Table: Fines
 
-**وابستگی‌های تابعی:**
+**Functional Dependencies:**
 - fine_id → loan_item_id, person_id, fine_amount, fine_date, days_late, status
-- loan_item_id → fine_id (کلید کاندید به دلیل محدودیت UNIQUE)
+- loan_item_id → fine_id (candidate key due to UNIQUE constraint)
 
-**نرمال‌سازی به 3NF:**
-- **1NF:** ✓ صفات اتمی
-- **2NF:** ✓ بدون وابستگی جزئی
-- **3NF:** ✓ بدون وابستگی انتقالی
-  - person_id نیز توسط loan_item_id تعیین می‌شود (از طریق Loan_Items → Loans → People)
-  - به صورت افزونه برای عملکرد پرس‌وجو ذخیره شده است (تصمیم غیرنرمال‌سازی)
-
----
-
-## پیاده‌سازی قوانین کسب‌وکار
-
-### قانون ۱: یک تجهیز نمی‌تواند در چند امانت فعال همزمان باشد
-
-**پیاده‌سازی:**
-- بررسی سطح برنامه قبل از ایجاد اقلام امانت
-- تأیید پرس‌وجو در گزارش‌ها (گزارش ۱۶)
-- انزوای تراکنش با SELECT ... FOR UPDATE
-
-**تأیید:** گزارش ۱۶ هرگونه نقض را شناسایی می‌کند
+**Normalization to 3NF:**
+- **1NF:** ✓ Atomic attributes
+- **2NF:** ✓ No partial dependencies
+- **3NF:** ✓ No transitive dependencies
+  - person_id also determined by loan_item_id (through Loan_Items → Loans → People)
+  - Stored redundantly for query performance (denormalization decision)
 
 ---
 
-### قانون ۲: عدم تداخل رزروهای تأیید شده برای یک تجهیز
+## Business Rules Implementation
 
-**پیاده‌سازی:**
-- تریگر: `trg_check_reservation_overlap_before_insert`
-- تریگر: `trg_check_reservation_overlap_before_update`
-- استفاده از منطق بازه: فرمت [start, end)
-- رزروهای لغو شده رزروهای جدید را مسدود نمی‌کنند
+### Rule 1: One Equipment Cannot Be in Multiple Active Loans
 
-**منطق بازه:**
+**Implementation:**
+- Application-level checking before creating loan items
+- Query verification in reports (Report 16)
+- Transaction isolation with SELECT ... FOR UPDATE
+
+**Verification:** Report 16 identifies any violations
+
+---
+
+### Rule 2: No Overlapping Confirmed Reservations for Same Equipment
+
+**Implementation:**
+- Trigger: `trg_check_reservation_overlap_before_insert`
+- Trigger: `trg_check_reservation_overlap_before_update`
+- Uses interval logic: [start, end) format
+- Cancelled reservations do not block new ones
+
+**Interval Logic:**
 ```
-تداخل اگر: reservation1.start < reservation2.end 
+Overlap if: reservation1.start < reservation2.end 
          AND reservation1.end > reservation2.start
 ```
 
-**تأیید:** گزارش ۱۴ هرگونه نقض را شناسایی می‌کند
+**Verification:** Report 14 identifies any violations
 
 ---
 
-### قانون ۳: تجهیزات در حال تعمیر در دسترس نیستند
+### Rule 3: Equipment Under Repair Not Available
 
-**پیاده‌سازی:**
-- بررسی سطح برنامه (گزارش‌های ۱۲ و ۱۳)
-- فیلد status در جدول Equipment
-- جدول Repair_Periods با start_time و end_time
+**Implementation:**
+- Application-level checking (Reports 12, 13)
+- Status field in Equipment table
+- Repair_Periods table with start_time and end_time
 
-**تعریف تعمیر فعال:**
+**Active Repair Definition:**
 - start_time <= T AND (end_time IS NULL OR end_time > T)
 
 ---
 
-### قانون ۴: زمان بازگشت نمی‌تواند قبل از زمان امانت باشد
+### Rule 4: Return Time Cannot Be Before Checkout Time
 
-**پیاده‌سازی:**
-- محدودیت CHECK: `chk_loanitem_return_after_checkout`
-- اعمال در سطح پایگاه داده
+**Implementation:**
+- CHECK constraint: `chk_loanitem_return_after_checkout`
+- Database-level enforcement
 
-**محدودیت:**
+**Constraint:**
 ```sql
 CHECK (return_time IS NULL OR return_time >= checkout_time)
 ```
 
 ---
 
-### قانون ۵: تاریخ سررسید مستقل برای هر قلم امانت
+### Rule 5: Independent Due Dates for Each Loan Item
 
-**پیاده‌سازی:**
-- هر سطر در Loan_Items due_time خاص خود را دارد
-- جریمه به ازای هر قلم امانت محاسبه می‌شود
-- بازگشت جزئی پشتیبانی می‌شود
-
----
-
-### قانون ۶: جریمه نهایی پس از بازگشت ثبت می‌شود
-
-**پیاده‌سازی:**
-- رکوردهای جریمه فقط زمانی ایجاد می‌شوند که return_time IS NOT NULL
-- برای اقلام بازنگردانده، جریمه تخمینی در گزارش‌ها محاسبه می‌شود
-- مبلغ جریمه پس از ثبت غیرقابل تغییر است
+**Implementation:**
+- Each row in Loan_Items has its own due_time
+- Fine calculated per loan item
+- Partial returns supported
 
 ---
 
-### قانون ۷: مجموع پرداخت‌ها نمی‌تواند از مبلغ جریمه بیشتر شود
+### Rule 6: Final Fine Recorded After Return
 
-**پیاده‌سازی:**
-- تریگر: `trg_check_payment_total_before_insert`
-- محاسبه مجموع قبل از اجازه پرداخت جدید
-- جلوگیری از پرداخت بیش از حد
+**Implementation:**
+- Fine records only created when return_time IS NOT NULL
+- For unreturned items, estimated fine calculated in reports
+- Fine amount immutable once recorded
 
-**منطق تریگر:**
+---
+
+### Rule 7: Total Payments Cannot Exceed Fine Amount
+
+**Implementation:**
+- Trigger: `trg_check_payment_total_before_insert`
+- Calculates total before allowing new payment
+- Prevents overpayment
+
+**Trigger Logic:**
 ```sql
 IF (total_paid + new_payment) > fine_amount THEN
     SIGNAL SQLSTATE '45000'
@@ -459,13 +461,13 @@ END IF;
 
 ---
 
-### قانون ۸: پاسخ باید متعلق به همان امانت والد باشد
+### Rule 8: Reply Must Belong to Same Loan as Parent
 
-**پیاده‌سازی:**
-- تریگر: `trg_check_note_loan_consistency`
-- loan_id یادداشت والد را با loan_id پاسخ تأیید می‌کند
+**Implementation:**
+- Trigger: `trg_check_note_loan_consistency`
+- Verifies parent note's loan_id matches reply's loan_id
 
-**منطق تریگر:**
+**Trigger Logic:**
 ```sql
 IF parent_loan_id != new_loan_id THEN
     SIGNAL SQLSTATE '45000'
@@ -475,266 +477,266 @@ END IF;
 
 ---
 
-### قانون ۹: حذف نرم برای داده‌های تاریخی
+### Rule 9: Soft Delete for Historical Data
 
-**پیاده‌سازی:**
-- کلیدهای خارجی از RESTRICT در هنگام حذف استفاده می‌کنند
-- نمی‌توان شخصی را با سابقه امانت حذف کرد
-- نمی‌توان تجهیزی را با سابقه امانت حذف کرد
-- حفظ یکپارچگی ارجاعی و مسیر حسابرسی
-
----
-
-## خلاصه داده‌های نمونه
-
-| موجودیت | تعداد | یادداشت‌ها |
-|---------|-------|-----------|
-| دانشکده‌ها | 5 | مهندسی، علوم، کامپیوتر، پزشکی، هنر |
-| دسته‌های تجهیزات | 8 | لپ‌تاپ، ویدئوپروژکتور، دوربین، تجهیزات آزمایشگاه، و غیره |
-| افراد | 35 | ۲۵ دانشجو، ۱۰ کارمند |
-| تجهیزات | 65 | کدها: EQ-42-001 تا EQ-42-065 |
-| رزروها | 85 | وضعیت‌های مختلف (در انتظار، تأیید شده، لغو شده، تکمیل شده) |
-| امانت‌ها | 110 | ترکیبی از فعال و تکمیل شده |
-| اقلام امانت | 220 | برخی به موقع برگشت داده شده، برخی دیرکرده، برخی فعال |
-| دوره‌های تعمیر | 17 | برخی تکمیل شده، برخی فعال |
-| یادداشت‌ها | 45 | ۲۵ یادداشت اصلی، ۲۰ پاسخ |
-| جریمه‌ها | 22 | برای بازگشت‌های دیرهنگام |
-| پرداخت‌ها | 28 | پرداخت‌های کامل و جزئی |
-
-### موارد خاص موجود:
-
-✓ افرادی که هرگز تجهیزی قرض نگرفته‌اند  
-✓ تجهیزاتی که هرگز قرض داده نشده‌اند  
-✓ رزروهای لغو شده  
-✓ امانت‌های فعال  
-✓ بازگشت‌های دیرهنگام با جریمه  
-✓ بازگشت جزئی اقلام  
-✓ جریمه‌های پرداخت شده جزئی  
-✓ تجهیزات در حال تعمیر  
-✓ یادداشت‌های بدون پاسخ  
-✓ پاسخ‌ها از نویسندگان مختلف
+**Implementation:**
+- Foreign keys use RESTRICT on delete
+- Cannot delete person with loan history
+- Cannot delete equipment with loan history
+- Maintains referential integrity and audit trail
 
 ---
 
-## گزارش‌های پرس‌وجو
+## Sample Data Summary
 
-۲۵ گزارش جامع که تمام الزامات پروژه را پوشش می‌دهند:
+| Entity | Count | Notes |
+|--------|-------|-------|
+| Faculties | 5 | Engineering, Science, CS, Medicine, Arts |
+| Equipment Categories | 8 | Laptops, Projectors, Cameras, Lab Equipment, etc. |
+| People | 35 | 25 students, 10 staff |
+| Equipment | 65 | Codes: EQ-42-001 to EQ-42-065 |
+| Reservations | 85 | Various statuses (pending, confirmed, cancelled, completed) |
+| Loans | 110 | Mix of active and completed |
+| Loan Items | 220 | Some returned on-time, some late, some active |
+| Repair Periods | 17 | Some completed, some active |
+| Notes | 45 | 25 original notes, 20 replies |
+| Fines | 22 | For late returns |
+| Payments | 28 | Full and partial payments |
 
-1. **فهرست تجهیزات** - تمام تجهیزات با دانشکده و دسته
-2. **افراد با امانت** - LEFT JOIN حفظ افراد بدون امانت
-3. **افراد بدون امانت** - استفاده از NOT EXISTS
-4. **تجهیزات استفاده نشده** - تجهیزاتی که هرگز قرض داده نشده‌اند
-5. **امانت‌های فعال در T** - اقلام در حال حاضر در اختیار
-6. **اقلام معوقه** - اقلام بازنگردانده که از سررسید گذشته
-7. **محاسبات جریمه** - محاسبه واقعی جریمه بر اساس تأخیر
-8. **بدهی معوق** - تجمیع صحیح بدون شمارش دوباره
-9. **آمار ماهانه** - تعداد امانت‌ها و اقلام در هر ماه
-10. **۳ تجهیز برتر** - به ازای هر دانشکده با استفاده از DENSE_RANK
-11. **مدت زمان استفاده** - کل ساعات استفاده به ازای هر تجهیز
-12. **موجود در T** - با در نظر گرفتن امانت‌ها، تعمیرات، رزروها
-13. **موجود برای ۲۴ ساعت** - پنجره در دسترس بودن [T, T+24h)
-14. **رزروهای متداخل** - تشخیص تداخل
-15. **تداخل امانت-تعمیر** - بررسی نقض قوانین کسب‌وکار
-16. **امانت‌های متداخل** - همان تجهیز، چند امانت فعال
-17. **سلسله‌مراتب یادداشت‌ها** - یادداشت‌های اصلی و پاسخ‌ها
-18. **نویسندگان مختلف** - پاسخ‌ها از افراد مختلف
-19. **یادداشت‌های بی‌پاسخ** - یادداشت‌های بدون پاسخ
-20. **CROSS JOIN** - ترکیبات افراد × تجهیزات موجود
-21. **UNION** - رزروها و امانت‌های ترکیب شده
-22. **UNION ALL** - تحلیل تشخیص تکراری
-23. **اعتبارسنجی REGEXP** - بررسی فرمت کد تجهیز
-24. **مشکلات NATURAL JOIN** - نمایش مشکلات
-25. **JOIN صریح** - جایگزین صحیح NATURAL JOIN
+### Special Cases Included:
+
+✓ People who never borrowed equipment  
+✓ Equipment never borrowed  
+✓ Cancelled reservations  
+✓ Active loans  
+✓ Late returns with fines  
+✓ Partial item returns  
+✓ Partially paid fines  
+✓ Equipment under repair  
+✓ Notes without replies  
+✓ Replies from different authors
 
 ---
 
-## تحلیل همروندی
+## Query Reports
 
-### سناریوی Race Condition
+25 comprehensive reports covering all project requirements:
 
-**مشکل:** دو کاربر همزمان سعی در قرض گرفتن همان تجهیز دارند
+1. **Equipment List** - All equipment with faculty and category
+2. **People with Loans** - LEFT JOIN preserving people without loans
+3. **People Without Loans** - Using NOT EXISTS
+4. **Unused Equipment** - Equipment never borrowed
+5. **Active Loans at T** - Items currently possessed
+6. **Overdue Items** - Unreturned items past due date
+7. **Fine Calculations** - Actual delay-based fine computation
+8. **Outstanding Debt** - Proper aggregation avoiding double-counting
+9. **Monthly Statistics** - Loan and item counts per month
+10. **Top 3 Equipment** - Per faculty using DENSE_RANK
+11. **Usage Duration** - Total hours used per equipment
+12. **Available at T** - Considering loans, repairs, reservations
+13. **Available for 24h** - [T, T+24h) availability window
+14. **Overlapping Reservations** - Conflict detection
+15. **Loan-Repair Overlap** - Business rule violation check
+16. **Overlapping Loans** - Same equipment, multiple active loans
+17. **Notes Hierarchy** - Original notes and replies
+18. **Different Authors** - Replies from different people
+19. **Unanswered Notes** - Notes without replies
+20. **CROSS JOIN** - People × available equipment combinations
+21. **UNION** - Combined reservations and loans
+22. **UNION ALL** - Duplicate detection analysis
+23. **REGEXP Validation** - Equipment code format checking
+24. **NATURAL JOIN Problems** - Demonstration of issues
+25. **Explicit JOIN** - Correct alternative to NATURAL JOIN
 
-**زمان‌بندی بدون قفل:**
+---
 
-| زمان | نشست ۱ (علی) | نشست ۲ (باب) |
-|------|--------------|--------------|
-| T1 | SELECT موجود (OK) | - |
-| T2 | - | SELECT موجود (OK) |
-| T3 | INSERT امانت (موفق) | - |
-| T4 | - | INSERT امانت (موفق) |
+## Concurrency Analysis
+
+### Race Condition Scenario
+
+**Problem:** Two users try to borrow the same equipment simultaneously
+
+**Timing Without Locking:**
+
+| Time | Session 1 (Alice) | Session 2 (Bob) |
+|------|-------------------|-----------------|
+| T1 | SELECT available (OK) | - |
+| T2 | - | SELECT available (OK) |
+| T3 | INSERT loan (SUCCESS) | - |
+| T4 | - | INSERT loan (SUCCESS) |
 | T5 | COMMIT | - |
 | T6 | - | COMMIT |
 
-**نتیجه:** تجهیز به هر دو کاربر اختصاص داده شده (فساد داده)
+**Result:** Equipment assigned to both users (DATA CORRUPTION)
 
 ---
 
-**راه‌حل: قفل صحیح**
+**Solution: Proper Locking**
 
-| زمان | نشست ۱ (علی) | نشست ۲ (باب) |
-|------|--------------|--------------|
+| Time | Session 1 (Alice) | Session 2 (Bob) |
+|------|-------------------|-----------------|
 | T1 | START TRANSACTION | - |
-| T2 | SELECT ... FOR UPDATE (قفل) | - |
+| T2 | SELECT ... FOR UPDATE (LOCK) | - |
 | T3 | - | START TRANSACTION |
-| T4 | - | SELECT ... FOR UPDATE (در انتظار) |
-| T5 | INSERT امانت | (در انتظار) |
-| T6 | COMMIT (آزادسازی قفل) | (در انتظار) |
-| T7 | - | SELECT خالی برمی‌گرداند |
+| T4 | - | SELECT ... FOR UPDATE (WAITS) |
+| T5 | INSERT loan | (waiting) |
+| T6 | COMMIT (releases lock) | (waiting) |
+| T7 | - | SELECT returns empty |
 | T8 | - | ROLLBACK |
 
-**نتیجه:** فقط علی تجهیز را دریافت می‌کند. تراکنش باب به صورت ایمن شکست می‌خورد.
+**Result:** Only Alice gets equipment. Bob's transaction fails safely.
 
-### سطوح انزوا
+### Isolation Levels
 
-- **READ UNCOMMITTED:** خواندن کثیف را مجاز می‌کند (توصیه نمی‌شود)
-- **READ COMMITTED:** از خواندن کثیف جلوگیری می‌کند
-- **REPEATABLE READ:** پیش‌فرض MySQL، از خواندن غیرقابل تکرار جلوگیری می‌کند
-- **SERIALIZABLE:** بالاترین انزوا، از تمام ناهنجاری‌ها جلوگیری می‌کند
+- **READ UNCOMMITTED:** Allows dirty reads (not recommended)
+- **READ COMMITTED:** Prevents dirty reads
+- **REPEATABLE READ:** MySQL default, prevents non-repeatable reads
+- **SERIALIZABLE:** Highest isolation, prevents all anomalies
 
 ---
 
-## تحلیل عملکرد
+## Performance Analysis
 
-### استراتژی ایندکس‌گذاری
+### Indexing Strategy
 
-**ایندکس‌های اولیه:**
-- تمام کلیدهای اولیه دارای ایندکس خوشه‌ای هستند
-- کلیدهای خارجی دارای ایندکس برای عملکرد join هستند
+**Primary Indexes:**
+- All primary keys have clustered indexes
+- Foreign keys have indexes for join performance
 
-**ایندکس‌های اضافی:**
+**Additional Indexes:**
 - Equipment: code, name, status, category_id, faculty_id
 - People: national_code, full_name
 - Loan_Items: checkout_time, due_time, return_time
-- ایندکس ترکیبی روی (equipment_id, return_time) برای امانت‌های فعال
+- Composite index on (equipment_id, return_time) for active loans
 
-### بهینه‌سازی پرس‌وجو
+### Query Optimization
 
-**گزارش ۸ (بدهی معوق):**
-- از زیرپرس‌وجو برای تجمیع پرداخت‌ها استفاده می‌کند
-- از شمارش دوباره با GROUP BY جلوگیری می‌کند
-- ایندکس‌ها روی fine_id عملکرد join را بهبود می‌دهند
+**Report 8 (Outstanding Debt):**
+- Uses subquery to aggregate payments first
+- Avoids double-counting with GROUP BY
+- Indexes on fine_id improve join performance
 
-**گزارش ۱۰ (۳ تجهیز برتر):**
-- از تابع پنجره‌ای DENSE_RANK استفاده می‌کند
-- ایندکس روی (faculty_id, equipment_id) به پارتیشن‌بندی کمک می‌کند
-- کارآمد برای مجموعه داده‌های بزرگ
+**Report 10 (Top 3 Equipment):**
+- Uses DENSE_RANK window function
+- Index on (faculty_id, equipment_id) helps partitioning
+- Efficient for large datasets
 
-**گزارش ۱۲ (تجهیزات موجود):**
-- چند زیرپرس‌وجوی NOT EXISTS
-- ایندکس‌ها روی equipment_id در جداول مرتبط
-- فیلتر کردن زودهنگام overhead join را کاهش می‌دهد
-
----
-
-## تست و اعتبارسنجی
-
-### تست‌های منفی (۱۵ مورد کل)
-
-تمام تست‌ها برای شکست طراحی شده‌اند و اعمال محدودیت‌ها را نشان می‌دهند:
-
-1. ✗ پرداخت بیش از مبلغ جریمه
-2. ✗ زمان بازگشت قبل از زمان امانت
-3. ✗ رزروهای تأیید شده متداخل
-4. ✗ پاسخ به یادداشت از امانت دیگر
-5. ✗ فرمت نامعتبر کد تجهیز
-6. ✗ کد تجهیز تکراری
-7. ✗ کد ملی تکراری
-8. ✗ مبلغ جریمه منفی
-9. ✗ روزهای تأخیر صفر یا منفی
-10. ✗ زمان پایان قبل از زمان شروع
-11. ✗ چند جریمه برای یک قلم امانت
-12. ✗ تجهیز تکراری در رزرو
-13. ✗ مبلغ پرداخت منفی
-14. ✗ زمان سررسید قبل از زمان امانت
-15. ✗ پایان تعمیر قبل از شروع
-
-### پرس‌وجوهای اعتبارسنجی
-
-پس از تست‌های منفی، پرس‌وجوهای تأیید تأیید می‌کنند:
-- هیچ کد تجهیز نامعتبری وجود ندارد
-- هیچ مبلغ منفی در پایگاه داده وجود ندارد
-- هیچ جریمه پرداخت بیش از حدی وجود ندارد
-- هیچ زمان بازگشتی قبل از زمان امانت وجود ندارد
+**Report 12 (Available Equipment):**
+- Multiple NOT EXISTS subqueries
+- Indexes on equipment_id in related tables
+- Early filtering reduces join overhead
 
 ---
 
-## فرضیات و تصمیمات طراحی
+## Testing and Validation
 
-### ۱. فرمت کد تجهیز
+### Negative Tests (15 total)
 
-**فرض:** تجهیزات هر دانشجو از مقدار D آن‌ها استفاده می‌کنند  
-**فرمت:** EQ-42-NNN که NNN بین ۰۰۱ تا ۹۹۹ است  
-**اعمال:** محدودیت CHECK با REGEXP
+All tests designed to FAIL, demonstrating constraint enforcement:
 
-### ۲. شخص در مقابل کاربر
+1. ✗ Payment exceeding fine amount
+2. ✗ Return time before checkout time
+3. ✗ Overlapping confirmed reservations
+4. ✗ Reply to note from different loan
+5. ✗ Invalid equipment code format
+6. ✗ Duplicate equipment code
+7. ✗ Duplicate national code
+8. ✗ Negative fine amount
+9. ✗ Zero or negative days late
+10. ✗ End time before start time
+11. ✗ Multiple fines for same loan item
+12. ✗ Duplicate equipment in reservation
+13. ✗ Negative payment amount
+14. ✗ Due time before checkout time
+15. ✗ Repair end before start
 
-**تصمیم:** ذخیره افراد، نه حساب‌های کاربری  
-**دلیل:** تمرکز بر هویت قرض‌گیرنده، نه احراز هویت  
-**آینده:** می‌توان جدول Users اضافه کرد که به People ارجاع دهد
+### Validation Queries
 
-### ۳. تاریخ سررسید امانت در مقابل قلم امانت
-
-**تصمیم:** هر قلم امانت due_time مستقل دارد  
-**دلیل:** اقلام ممکن است جداگانه بازگردانده شوند  
-**مزیت:** محاسبه دقیق جریمه به ازای هر قلم
-
-### ۴. محاسبه جریمه
-
-**تصمیم:** روز کسری به عنوان روز کامل محاسبه می‌شود (CEILING)  
-**دلیل:** سیاست استاندارد کتابخانه  
-**پیاده‌سازی:** CEILING(TIMESTAMPDIFF(...) / 86400)
-
-### ۵. بازه‌های رزرو
-
-**تصمیم:** استفاده از بازه‌های نیمه‌باز [start, end)  
-**دلیل:** پایان یک رزرو می‌تواند شروع رزرو بعدی باشد  
-**فرمول:** start1 < end2 AND end1 > start2
-
-### ۶. تاریخچه پرداخت
-
-**تصمیم:** رکوردهای پرداخت غیرقابل تغییر  
-**دلیل:** الزام مسیر حسابرسی  
-**پیاده‌سازی:** بدون DELETE یا UPDATE روی Payments
-
-### ۷. فیلد وضعیت در مقابل محاسبه شده
-
-**تصمیم:** ذخیره status در جدول Equipment  
-**دلیل:** عملکرد بر نرمال‌سازی ارجحیت دارد  
-**نگهداری:** تریگرهای به‌روزرسانی یا کارهای دوره‌ای
-
-### ۸. یادداشت‌ها به عنوان سلسله‌مراتب
-
-**تصمیم:** کلید خارجی خودارجاع برای پاسخ‌ها  
-**جایگزین:** جدول جداگانه Replies  
-**مزیت:** عمق نامحدود، ساختار ساده
-
-### ۹. پیاده‌سازی حذف نرم
-
-**تصمیم:** RESTRICT حذف کلید خارجی  
-**جایگزین:** پرچم Deleted + تریگرها  
-**مزیت:** از از دست رفتن تصادفی داده جلوگیری می‌کند
-
-### ۱۰. دقت اعشاری
-
-**تصمیم:** DECIMAL(10,2) برای مقادیر پولی  
-**دلیل:** محاسبات دقیق، تا 99,999,999.99  
-**جایگزین:** ذخیره به صورت اعداد صحیح (سنت) برای سرعت
+After negative tests, verification queries confirm:
+- No invalid equipment codes exist
+- No negative amounts in database
+- No overpaid fines
+- No return times before checkout times
 
 ---
 
-## نتیجه‌گیری
+## Assumptions and Design Decisions
 
-این پروژه یک سیستم جامع مدیریت تجهیزات را نشان می‌دهد با:
+### 1. Equipment Code Format
 
-✓ طراحی پایگاه داده به درستی نرمال شده (3NF)  
-✓ اعمال قوی محدودیت‌ها  
-✓ ایمنی تراکنش و کنترل همروندی  
-✓ پوشش جامع پرس‌وجو  
-✓ تست و اعتبارسنجی کامل  
-✓ مستندات کامل  
+**Assumption:** Each student's equipment uses their D value  
+**Format:** EQ-42-NNN where NNN is 001-999  
+**Enforcement:** CHECK constraint with REGEXP
 
-تمام قوانین کسب‌وکار در سطح پایگاه داده پیاده‌سازی و اعمال شده‌اند و یکپارچگی داده را صرف‌نظر از لایه برنامه تضمین می‌کنند.
+### 2. Person vs User
+
+**Decision:** Store people, not user accounts  
+**Rationale:** Focus on borrower identity, not authentication  
+**Future:** Can add Users table referencing People
+
+### 3. Loan vs Loan Item Due Dates
+
+**Decision:** Each loan item has independent due_time  
+**Rationale:** Items may be returned separately  
+**Benefit:** Accurate fine calculation per item
+
+### 4. Fine Calculation
+
+**Decision:** Partial day counts as full day (CEILING)  
+**Rationale:** Standard library policy  
+**Implementation:** CEILING(TIMESTAMPDIFF(...) / 86400)
+
+### 5. Reservation Intervals
+
+**Decision:** Use [start, end) half-open intervals  
+**Rationale:** End of one reservation can be start of next  
+**Formula:** start1 < end2 AND end1 > start2
+
+### 6. Payment History
+
+**Decision:** Immutable payment records  
+**Rationale:** Audit trail requirement  
+**Implementation:** No DELETE or UPDATE on Payments
+
+### 7. Status Field vs Computed
+
+**Decision:** Store status in Equipment table  
+**Rationale:** Performance over normalization  
+**Maintenance:** Update triggers or periodic jobs
+
+### 8. Notes as Hierarchy
+
+**Decision:** Self-referencing foreign key for replies  
+**Alternative:** Separate Replies table  
+**Benefit:** Unlimited depth, simple structure
+
+### 9. Soft Delete Implementation
+
+**Decision:** RESTRICT foreign key deletes  
+**Alternative:** Deleted flag + triggers  
+**Benefit:** Prevents accidental data loss
+
+### 10. Decimal Precision
+
+**Decision:** DECIMAL(10,2) for monetary values  
+**Rationale:** Exact arithmetic, up to 99,999,999.99  
+**Alternative:** Store as integers (cents) for speed
 
 ---
 
-**پایان مستندات**
+## Conclusion
+
+This project demonstrates a comprehensive equipment management system with:
+
+✓ Properly normalized database design (3NF)  
+✓ Robust constraint enforcement  
+✓ Transaction safety and concurrency control  
+✓ Comprehensive query coverage  
+✓ Thorough testing and validation  
+✓ Complete documentation  
+
+All business rules are implemented and enforced at the database level, ensuring data integrity regardless of the application layer.
+
+---
+
+**End of Documentation**
